@@ -5,6 +5,8 @@ from evidence_classifier import classify_skill_evidence
 from resume_section_parser import parse_resume_sections
 from project_extractor import extract_projects
 from education_extractor import extract_education
+from experience_extractor import extract_experience
+from experience_calculator import calculate_total_experience
 
 def generate_candidate_profile(resume_text):
 
@@ -16,6 +18,9 @@ def generate_candidate_profile(resume_text):
     education = extract_education(resume_sections)
     # Extract structured project information
     projects = extract_projects(resume_sections)
+    experience = extract_experience(resume_sections)
+
+    experience_summary = calculate_total_experience(experience)
 
     # Step 2: Extract technical skills
     skills = extract_skills(resume_text)
@@ -44,6 +49,10 @@ def generate_candidate_profile(resume_text):
         "resume_sections": resume_sections,
         "education": education,
         "projects": projects,
+        "professional_experience": {
+            "records": experience,
+            "summary": experience_summary
+        },
 
         "skills": {
             "technical": skills,

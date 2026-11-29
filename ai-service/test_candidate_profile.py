@@ -122,3 +122,34 @@ assert profile["education"][0]["field_of_study"] == "Computer Science"
 
 print("Project extraction integration passed!")
 print("Candidate profile test passed!")
+
+# Professional experience integration test
+
+experience_resume = """
+Aditya Kumar
+
+EXPERIENCE
+
+Software Engineer Intern | Google
+January 2025 - June 2025
+Developed REST APIs using Java.
+Improved API performance by 35%.
+"""
+
+experience_profile = generate_candidate_profile(experience_resume)
+
+experience = experience_profile["professional_experience"]
+
+assert len(experience["records"]) == 1
+
+assert experience["records"][0]["job_title"] == "Software Engineer Intern"
+
+assert experience["records"][0]["company"] == "Google"
+
+assert experience["summary"]["total_months"] == 6
+
+assert len(experience["records"][0]["achievements"]) > 0
+
+assert "35%" in experience["records"][0]["achievement_metrics"][0]["metrics"]
+
+print("Professional experience integration passed!")
