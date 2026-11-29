@@ -1,6 +1,7 @@
 
-from fastapi import FastAPI
+from fastapi import FastAPI, UploadFile, File, HTTPException
 from pydantic import BaseModel, Field
+
 from skill_extractor import extract_skills, categorize_skills
 from job_matcher import calculate_match
 from evidence_extractor import extract_skill_evidence
@@ -9,9 +10,9 @@ from hybrid_matcher import calculate_hybrid_match
 from learning_recommender import generate_learning_roadmap
 from resume_improver import generate_resume_improvements
 from ats_checker import check_ats_compatibility
-from fastapi import UploadFile, File, HTTPException
 from pdf_parser import extract_text_from_pdf
-from skill_extractor import extract_skills
+from multi_job_matcher import compare_multiple_jobs
+from candidate_profile import generate_candidate_profile
 
 app = FastAPI(
     title="AI Resume Analyzer",
@@ -131,7 +132,7 @@ def analyze_resume(request: ResumeAnalysisRequest):
 
 
 @app.post("/extract-skills")
-def extract_resume_skills(request: ResumeAnalysisRequest):
+def extract_resume_skills(request: ResumeEvidenceRequest):
 
     skills = extract_skills(request.resume_text)
 
@@ -245,6 +246,26 @@ def check_ats(request: ATSCheckRequest):
         "analysis": result
     }
 
+
+@app.post("/candidate-profile")
+def create_candidate_profile(request: ResumeEvidenceRequest):
+
+    try:
+        profile = generate_candidate_profile(
+            request.resume_text
+        )
+
+        return {
+            "message": "Candidate intelligence profile generated successfully",
+            "profile": profile
+        }
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
 @app.get("/about")
 def about():
     return {
@@ -256,65 +277,3 @@ def about():
 
 
 
-def calculate_match(resume_text, job_description):
-    resume_skills = extract_skills(resume_text)
-    required_skills = extract_skills(job_description)
-
-    # Convert lists into sets to remove duplicates
-    resume_set = set(resume_skills)
-    required_set = set(required_skills)
-
-    # Find matching and missing skills
-    matched_skills = resume_set.intersection(required_set)
-    missing_skills = required_set - resume_set
-
-    # Calculate match percentage
-    if len(required_set) == 0:
-        match_score = 0
-    else:
-        match_score = (
-            len(matched_skills) / len(required_set)
-        ) * 100
-
-    match_score = round(match_score, 2)
-
-    # Assignment 1: Match category
-    if match_score >= 80:
-        category = "Excellent Match"
-    elif match_score >= 60:
-        category = "Good Match"
-    elif match_score >= 40:
-        category = "Moderate Match"
-    else:
-        category = "Low Match"
-
-    # Assignment 2: Dynamic recommendation
-    if len(required_set) == 0:
-        recommendation = (
-            "No recognizable skills were found in the job description. "
-            "Unable to calculate a meaningful match."
-        )
-
-    elif len(missing_skills) == 0:
-        recommendation = (
-            "Excellent! Your resume contains all the required skills."
-        )
-
-    else:
-        missing = ", ".join(sorted(missing_skills))
-
-        recommendation = (
-            f"Your resume matches {match_score}% of the required skills. "
-            f"Consider learning {missing} to improve your compatibility "
-            "with this position."
-        )
-
-    return {
-        "resume_skills": sorted(resume_set),
-        "required_skills": sorted(required_set),
-        "matched_skills": sorted(matched_skills),
-        "missing_skills": sorted(missing_skills),
-        "match_score": match_score,
-        "category": category,
-        "recommendation": recommendation
-    }
