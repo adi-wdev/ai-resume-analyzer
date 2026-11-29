@@ -35,6 +35,9 @@ print(profile["skills"])
 print("\nSKILL EVIDENCE:")
 print(profile["skill_evidence"])
 
+print("\nCLASSIFIED SKILL EVIDENCE:")
+print(profile["classified_skill_evidence"])
+
 print("\nRESUME QUALITY:")
 print(profile["resume_quality"])
 
@@ -44,9 +47,78 @@ print(profile["statistics"])
 print("\n=======================================")
 
 
+# Basic profile tests
 assert profile["profile_status"] == "generated"
 assert profile["statistics"]["total_skills"] > 0
 assert "Java" in profile["skills"]["technical"]
 assert "Spring Boot" in profile["skills"]["technical"]
 
-print("\nCandidate profile test passed!")
+
+# Evidence classification integration tests
+classified = profile["classified_skill_evidence"]
+
+assert isinstance(classified, dict)
+
+for skill, evidence_items in classified.items():
+    for item in evidence_items:
+        assert "line" in item
+        assert "evidence_type" in item
+        assert "signal_strength" in item
+        assert "explanation" in item
+
+# Resume section integration tests
+sections = profile["resume_sections"]
+
+assert isinstance(sections, dict)
+
+assert "education" in sections
+assert "skills" in sections
+assert "projects" in sections
+
+assert "B.Tech Computer Science" in sections["education"]
+
+assert any(
+    "Java" in line and "Python" in line
+    for line in sections["skills"]
+)
+
+assert any(
+    "Developed backend applications" in line
+    for line in sections["projects"]
+)
+
+print("Resume section integration passed!")
+
+print("\nEvidence classification integration passed!")
+
+
+# Project extraction integration tests
+
+projects = profile["projects"]
+
+assert isinstance(projects, list)
+assert len(projects) > 0
+
+first_project = projects[0]
+
+assert first_project["project_name"] == (
+    "AI Career Intelligence Platform"
+)
+
+assert "Java" in first_project["technologies"]
+assert "Spring Boot" in first_project["technologies"]
+assert "Python" in first_project["technologies"]
+
+assert len(first_project["description"]) > 0
+
+# Education extraction tests
+assert "education" in profile
+
+assert len(profile["education"]) > 0
+
+assert profile["education"][0]["degree"] is not None
+
+assert profile["education"][0]["field_of_study"] == "Computer Science"
+
+print("Project extraction integration passed!")
+print("Candidate profile test passed!")
