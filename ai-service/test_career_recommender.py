@@ -85,6 +85,63 @@ def test_invalid_top_n():
     except ValueError:
         pass
 
+def test_evidence_improves_career_alignment():
+
+    # Candidate A: Skills mentioned, but no supporting evidence.
+    basic_profile = {
+        "skills": {
+            "technical": ["Java", "Python", "SQL"]
+        },
+        "classified_skill_evidence": {}
+    }
+
+    # Candidate B: Same skills with practical evidence.
+    experienced_profile = {
+        "skills": {
+            "technical": ["Java", "Python", "SQL"]
+        },
+        "classified_skill_evidence": {
+            "Java": [
+                {"signal_strength": "professional"}
+            ],
+            "Python": [
+                {"signal_strength": "practical"}
+            ],
+            "SQL": [
+                {"signal_strength": "academic"}
+            ]
+        }
+    }
+
+    basic_result = recommend_career_paths(
+        basic_profile, top_n=6
+    )
+
+    experienced_result = recommend_career_paths(
+        experienced_profile, top_n=6
+    )
+
+    basic_backend = next(
+        item for item in basic_result["recommendations"]
+        if item["career_path"] == "Backend Developer"
+    )
+
+    experienced_backend = next(
+        item for item in experienced_result["recommendations"]
+        if item["career_path"] == "Backend Developer"
+    )
+
+    assert (
+        experienced_backend["alignment_score"]
+        > basic_backend["alignment_score"]
+    )
+
+    assert len(
+        experienced_backend["evidence_supported_skills"]
+    ) == 3
+
+    print("Evidence comparison test passed!")
+
 
 if __name__ == "__main__":
 
@@ -93,5 +150,6 @@ if __name__ == "__main__":
     test_top_n()
     test_missing_skill_identification()
     test_invalid_top_n()
+    test_evidence_improves_career_alignment()
 
     print("All career recommender tests passed!")

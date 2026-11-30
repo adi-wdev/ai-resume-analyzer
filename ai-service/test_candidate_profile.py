@@ -304,3 +304,43 @@ def test_career_scoring_integration():
 
         print("Score explanation integration passed!")
         test_score_explanation_integration()
+
+        def test_career_recommendation_integration():
+
+            resume_text = """
+            Aditya Kumar
+
+            EDUCATION
+            B.Tech Computer Science
+
+            SKILLS
+            Java, Python, Spring Boot, PostgreSQL, SQL, Git
+
+            PROJECTS
+            AI Career Intelligence Platform
+
+            Developed backend applications using Java.
+            Built REST APIs using Spring Boot.
+            Worked with Python for AI development.
+            Managed databases using PostgreSQL and SQL.
+
+            CONTACT
+            Email: aditya@example.com
+            Phone: 9876543210
+            """
+
+            profile = generate_candidate_profile(resume_text)
+
+            result = profile["career_recommendations"]
+
+            assert "recommendations" in result
+            assert len(result["recommendations"]) > 0
+
+            assert "career_path" in result["recommendations"][0]
+            assert "alignment_score" in result["recommendations"][0]
+            assert "missing_skills" in result["recommendations"][0]
+
+            print("Career recommendation integration passed!")
+
+
+        test_career_recommendation_integration()

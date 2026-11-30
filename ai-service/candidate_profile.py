@@ -11,6 +11,7 @@ from career_timeline import build_career_timeline
 from career_progression import build_career_progression
 from career_scoring import calculate_career_intelligence_score
 from score_explainer import explain_career_intelligence
+from career_recommender import recommend_career_paths
 
 def generate_candidate_profile(resume_text):
 
@@ -87,6 +88,10 @@ def generate_candidate_profile(resume_text):
 
     profile["career_explanation"] = (
         explain_career_intelligence(profile)
+    )
+
+    profile["career_recommendations"] = (
+        recommend_career_paths(profile)
     )
 
     return profile
