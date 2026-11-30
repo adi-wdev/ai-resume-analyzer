@@ -13,6 +13,7 @@ from ats_checker import check_ats_compatibility
 from pdf_parser import extract_text_from_pdf
 from multi_job_matcher import compare_multiple_jobs
 from candidate_profile import generate_candidate_profile
+from skill_gap_analyzer import analyze_skill_gaps
 
 app = FastAPI(
     title="AI Resume Analyzer",
@@ -47,6 +48,10 @@ class ResumeImprovementRequest(BaseModel):
 
 class ATSCheckRequest(BaseModel):
     resume_text: str = Field(min_length=1)
+
+class CareerSkillGapRequest(BaseModel):
+    resume_text: str = Field(min_length=1)
+    target_role: str = Field(min_length=1)
 
 @app.get("/")
 def home():
@@ -258,6 +263,30 @@ def create_candidate_profile(request: ResumeEvidenceRequest):
         return {
             "message": "Candidate intelligence profile generated successfully",
             "profile": profile
+        }
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+@app.post("/career-skill-gaps")
+def career_skill_gaps(request: CareerSkillGapRequest):
+
+    try:
+        profile = generate_candidate_profile(
+            request.resume_text
+        )
+
+        result = analyze_skill_gaps(
+            profile,
+            request.target_role
+        )
+
+        return {
+            "message": "Career skill gap analysis completed successfully",
+            "result": result
         }
 
     except ValueError as error:

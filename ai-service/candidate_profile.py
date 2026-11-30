@@ -12,8 +12,9 @@ from career_progression import build_career_progression
 from career_scoring import calculate_career_intelligence_score
 from score_explainer import explain_career_intelligence
 from career_recommender import recommend_career_paths
+from skill_gap_analyzer import analyze_skill_gaps
 
-def generate_candidate_profile(resume_text):
+def generate_candidate_profile(resume_text, target_role=None):
 
     if not resume_text or not resume_text.strip():
         raise ValueError("Resume text cannot be empty.")
@@ -93,5 +94,12 @@ def generate_candidate_profile(resume_text):
     profile["career_recommendations"] = (
         recommend_career_paths(profile)
     )
+
+    # Step 8: Analyze career skill gaps when a target role is provided
+    if target_role:
+        profile["career_skill_gaps"] = analyze_skill_gaps(
+            profile,
+            target_role
+        )
 
     return profile
