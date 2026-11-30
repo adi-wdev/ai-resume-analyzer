@@ -7,6 +7,10 @@ from project_extractor import extract_projects
 from education_extractor import extract_education
 from experience_extractor import extract_experience
 from experience_calculator import calculate_total_experience
+from career_timeline import build_career_timeline
+from career_progression import build_career_progression
+from career_scoring import calculate_career_intelligence_score
+from score_explainer import explain_career_intelligence
 
 def generate_candidate_profile(resume_text):
 
@@ -21,6 +25,8 @@ def generate_candidate_profile(resume_text):
     experience = extract_experience(resume_sections)
 
     experience_summary = calculate_total_experience(experience)
+    career_timeline = build_career_timeline(experience)
+    career_progression = build_career_progression(experience)
 
     # Step 2: Extract technical skills
     skills = extract_skills(resume_text)
@@ -53,6 +59,8 @@ def generate_candidate_profile(resume_text):
             "records": experience,
             "summary": experience_summary
         },
+        "career_timeline": career_timeline,
+        "career_progression": career_progression,
 
         "skills": {
             "technical": skills,
@@ -73,5 +81,12 @@ def generate_candidate_profile(resume_text):
             "total_evidence_items": total_evidence_items
         }
     }
+    profile["career_intelligence"] = (
+        calculate_career_intelligence_score(profile)
+    )
+
+    profile["career_explanation"] = (
+        explain_career_intelligence(profile)
+    )
 
     return profile
