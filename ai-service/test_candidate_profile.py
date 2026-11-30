@@ -344,3 +344,43 @@ def test_career_scoring_integration():
 
 
         test_career_recommendation_integration()
+
+# Achievement Quality Intelligence integration test
+
+def test_achievement_quality_integration():
+
+    resume_text = """
+    Aditya Kumar
+
+    EXPERIENCE
+
+    Software Engineer Intern | Google
+    January 2025 - June 2025
+
+    Developed REST APIs using Java.
+    Improved API performance by 35%.
+    Generated ₹5 lakh in revenue.
+
+    """
+
+    profile = generate_candidate_profile(resume_text)
+
+    achievement = profile["achievement_quality"]
+
+    assert isinstance(achievement, dict)
+
+    assert "quantified_achievements" in achievement
+    assert "strong_achievements" in achievement
+    assert "moderate_statements" in achievement
+    assert "weak_statements" in achievement
+    assert "quality_summary" in achievement
+    assert "suggestions" in achievement
+
+    assert achievement["quality_summary"]["quantified_count"] >= 2
+
+    assert achievement["quality_summary"]["strong_count"] >= 2
+
+    print("Achievement quality integration passed!")
+
+
+test_achievement_quality_integration()

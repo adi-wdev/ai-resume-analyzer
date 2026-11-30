@@ -41,6 +41,7 @@ class MultipleJobComparisonRequest(BaseModel):
 
 class LearningRoadmapRequest(BaseModel):
     missing_skills: list[str]
+    candidate_skills: list[str] = Field(default_factory=list)
 
 class ResumeImprovementRequest(BaseModel):
     resume_text: str = Field(min_length=1)
@@ -219,7 +220,10 @@ def compare_jobs(request: MultipleJobComparisonRequest):
 @app.post("/learning-roadmap")
 def learning_roadmap(request: LearningRoadmapRequest):
 
-    result = generate_learning_roadmap(request.missing_skills)
+    result = generate_learning_roadmap(
+        request.missing_skills,
+        request.candidate_skills
+    )
 
     return {
         "message": "Learning roadmap generated successfully",

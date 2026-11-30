@@ -1,4 +1,95 @@
 import re
+def has_section_heading(text, headings):
+
+    for line in text.splitlines():
+
+        heading = line.strip().lower()
+
+        # Remove optional trailing colon
+        heading = heading.rstrip(":")
+
+        if heading in headings:
+            return True
+
+    return False
+def analyze_resume_formatting(resume_text):
+
+    formatting_issues = []
+    suggestions = []
+
+    lines = resume_text.splitlines()
+
+    # 1. Detect excessive consecutive blank lines
+    consecutive_blank_lines = 0
+    excessive_blank_lines = False
+
+    for line in lines:
+
+        if not line.strip():
+            consecutive_blank_lines += 1
+
+            if consecutive_blank_lines >= 3:
+                excessive_blank_lines = True
+                break
+
+        else:
+            consecutive_blank_lines = 0
+
+    if excessive_blank_lines:
+
+        formatting_issues.append(
+            "Excessive consecutive blank lines detected."
+        )
+
+        suggestions.append(
+            "Reduce unnecessary blank lines to improve readability."
+        )
+
+    # 2. Detect unusually long lines
+    long_lines = [
+        line for line in lines
+        if len(line) > 200
+    ]
+
+    if long_lines:
+
+        formatting_issues.append(
+            "Unusually long text lines detected."
+        )
+
+        suggestions.append(
+            "Break lengthy text into shorter, readable bullet points."
+        )
+
+    # 3. Detect excessive special characters
+    special_characters = re.findall(
+        r"[^a-zA-Z0-9\s.,@%+()/:\-]",
+        resume_text
+    )
+
+    total_characters = len(resume_text)
+
+    if total_characters > 0:
+
+        special_character_ratio = (
+            len(special_characters) / total_characters
+        )
+
+        if special_character_ratio > 0.10:
+
+            formatting_issues.append(
+                "High proportion of unusual special characters detected."
+            )
+
+            suggestions.append(
+                "Avoid unnecessary decorative symbols and unusual characters."
+            )
+
+    return {
+        "formatting_issues": formatting_issues,
+        "suggestions": suggestions,
+        "total_issues": len(formatting_issues)
+    }
 
 
 def check_ats_compatibility(resume_text):
@@ -12,6 +103,11 @@ def check_ats_compatibility(resume_text):
             "checks_passed": [],
             "total_checks_passed": 0,
             "score_breakdown": {},
+            "formatting_analysis": {
+                "formatting_issues": [],
+                "suggestions": [],
+                "total_issues": 0
+            },
             "suggestions": [
                 "Please provide your resume text for ATS analysis."
             ]
@@ -39,24 +135,36 @@ def check_ats_compatibility(resume_text):
     has_email = re.search(email_pattern, resume_text)
     has_phone = re.search(phone_pattern, resume_text)
 
+    contact_score = 0
+
+    # Award 10 points for a valid email
+    if has_email:
+        contact_score += 10
+    else:
+        suggestions.append("Add a valid email address.")
+
+    # Award 10 points for a valid phone number
+    if has_phone:
+        contact_score += 10
+    else:
+        suggestions.append("Add a valid phone number.")
+
+    # Update total ATS score
+    score += contact_score
+
+    score_breakdown["contact_information"] = contact_score
+
     if has_email and has_phone:
-        score += 20
-        score_breakdown["contact_information"] = 20
         checks.append("Email and phone number found.")
     else:
-        score_breakdown["contact_information"] = 0
-
-        if not has_email:
-            suggestions.append("Add a valid email address.")
-
-        if not has_phone:
-            suggestions.append("Add a valid phone number.")
-
         checks.append("Contact information is incomplete.")
 
     # 2. Skills Section - 20 points
 
-    if re.search(r"\bskills\b", text):
+    if has_section_heading(
+        resume_text,
+        ["skills", "technical skills", "core skills", "key skills"]
+    ):
         score += 20
         score_breakdown["skills"] = 20
         checks.append("Skills section found.")
@@ -66,7 +174,10 @@ def check_ats_compatibility(resume_text):
 
     # 3. Education Section - 20 points
 
-    if re.search(r"\beducation\b", text):
+    if has_section_heading(
+        resume_text,
+        ["education", "academic background", "educational background"]
+    ):
         score += 20
         score_breakdown["education"] = 20
         checks.append("Education section found.")
@@ -76,16 +187,15 @@ def check_ats_compatibility(resume_text):
 
     # 4. Experience Section - 20 points
 
-    experience_headings = [
-        "experience",
-        "work experience",
-        "professional experience",
-        "internship"
-    ]
-
-    has_experience = any(
-        heading in text
-        for heading in experience_headings
+    has_experience = has_section_heading(
+        resume_text,
+        [
+            "experience",
+            "work experience",
+            "professional experience",
+            "internship",
+            "internships"
+        ]
     )
 
     if has_experience:
@@ -100,7 +210,10 @@ def check_ats_compatibility(resume_text):
 
     # 5. Projects Section - 10 points
 
-    if re.search(r"\bprojects?\b", text):
+    if has_section_heading(
+        resume_text,
+        ["project", "projects", "personal projects", "academic projects"]
+    ):
         score += 10
         score_breakdown["projects"] = 10
         checks.append("Projects section found.")
@@ -121,7 +234,7 @@ def check_ats_compatibility(resume_text):
     ]
 
     has_action_words = any(
-        word in text
+        re.search(r"\b" + re.escape(word) + r"\b", text)
         for word in action_words
     )
 
@@ -137,9 +250,15 @@ def check_ats_compatibility(resume_text):
 
     # Assignment 3: Professional Summary Section
 
-    has_summary = (
-        re.search(r"\bsummary\b", text)
-        or "professional summary" in text
+    has_summary = has_section_heading(
+        resume_text,
+        [
+            "summary",
+            "professional summary",
+            "career summary",
+            "profile",
+            "professional profile"
+        ]
     )
 
     if has_summary:
@@ -160,6 +279,7 @@ def check_ats_compatibility(resume_text):
         category = "Moderate"
     else:
         category = "Needs Improvement"
+    formatting_analysis = analyze_resume_formatting(resume_text)
 
     return {
         "message": "ATS compatibility check completed successfully.",
@@ -168,5 +288,6 @@ def check_ats_compatibility(resume_text):
         "checks_passed": checks,
         "total_checks_passed": len(checks),
         "score_breakdown": score_breakdown,
-        "suggestions": suggestions
+        "suggestions": suggestions,
+        "formatting_analysis": formatting_analysis
     }

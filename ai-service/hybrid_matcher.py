@@ -15,7 +15,13 @@ def calculate_hybrid_match(resume_text, job_description):
 
     matched_skills = skill_result["matched_skills"]
     missing_skills = skill_result["missing_skills"]
-    learning_roadmap = generate_learning_roadmap(missing_skills)
+    candidate_skills = skill_result["resume_skills"]
+
+    learning_roadmap = generate_learning_roadmap(
+        missing_skills,
+        candidate_skills
+    )
+
     extra_skills = skill_result.get("extra_skills", [])
 
     required_skills = skill_result["required_skills"]

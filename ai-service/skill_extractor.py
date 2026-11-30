@@ -17,6 +17,7 @@ SKILL_ALIASES = {
     "C++": ["c++"],
     "C": ["c"],
     "Docker": ["docker"],
+    "Linux": ["linux"],
     "Git": ["git"],
     "AWS": ["aws", "amazon web services"],
     "SQL": ["sql"],
@@ -69,6 +70,12 @@ SKILL_CATEGORIES = {
     ],
     "Database": [
         "SQL", "PostgreSQL", "MySQL", "MongoDB", "Redis"
+    ],
+    "Cloud & DevOps": [
+        "Linux",
+        "Docker",
+        "Git",
+        "AWS"
     ],
     "AI/ML": [
         "Machine Learning", "TensorFlow", "PyTorch"

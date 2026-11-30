@@ -1,43 +1,90 @@
-def generate_learning_roadmap(missing_skills):
+from learning_content import LEARNING_CONTENT
+from skill_gap_analyzer import build_learning_sequence
+
+
+def generate_learning_roadmap(
+    missing_skills,
+    candidate_skills=None
+):
+
+    if candidate_skills is None:
+        candidate_skills = []
 
     if not missing_skills:
         return {
             "message": "You already have all the required skills!",
             "total_skills_to_learn": 0,
+            "total_estimated_hours": 0,
             "learning_roadmap": []
         }
 
+    # Generate prerequisite-aware sequence
+    learning_sequence = build_learning_sequence(
+        missing_skills,
+        candidate_skills
+    )
+
     learning_roadmap = []
+    total_estimated_hours = 0
 
-    learning_resources = {
-        "java": "Learn Java fundamentals, OOP and collections.",
-        "spring boot": "Learn Spring Boot, REST APIs and dependency injection.",
-        "python": "Learn Python fundamentals, functions and OOP.",
-        "react": "Learn React components, hooks and state management.",
-        "sql": "Learn SQL queries, joins and database relationships.",
-        "postgresql": "Learn PostgreSQL, queries and database management.",
-        "machine learning": "Learn ML fundamentals, regression and classification.",
-        "tensorflow": "Learn TensorFlow and neural network fundamentals.",
-        "pytorch": "Learn PyTorch and deep learning basics.",
-        "docker": "Learn Docker containers and image management."
-    }
+    for item in learning_sequence:
 
-    for skill in missing_skills:
+        skill = item["skill"]
+        skill_lower = skill.casefold()
 
-        skill_lower = skill.lower()
+        content = LEARNING_CONTENT.get(skill_lower)
 
-        recommendation = learning_resources.get(
-            skill_lower,
-            f"Start learning {skill} fundamentals and build a small project."
-        )
+        if content is None:
+            content = {
+                "difficulty": "Beginner",
+                "estimated_hours": 15,
+                "objectives": [
+                    f"Understand {skill} fundamentals",
+                    f"Learn important {skill} concepts",
+                    f"Apply {skill} in practical development"
+                ],
+                "project": f"Build a practical project using {skill}",
+                "milestones": [
+                    f"Understand the fundamentals of {skill}",
+                    f"Complete practical exercises using {skill}",
+                    f"Build a working project using {skill}"
+                ]
+            }
+
+        estimated_hours = content["estimated_hours"]
+
+        total_estimated_hours += estimated_hours
 
         learning_roadmap.append({
+
+            "step": item["step"],
+
             "skill": skill,
-            "recommendation": recommendation
+
+            "reason": item["reason"],
+
+            "prerequisites": item["prerequisites"],
+
+            "difficulty": content["difficulty"],
+
+            "estimated_hours": estimated_hours,
+
+            "learning_objectives": content["objectives"],
+
+            "practical_project": content["project"],
+
+            "completion_milestones": content["milestones"]
+
         })
 
     return {
+
         "message": "Personalized learning roadmap generated successfully",
+
         "total_skills_to_learn": len(learning_roadmap),
+
+        "total_estimated_hours": total_estimated_hours,
+
         "learning_roadmap": learning_roadmap
+
     }
