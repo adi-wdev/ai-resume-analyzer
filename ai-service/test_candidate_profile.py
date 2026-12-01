@@ -1,160 +1,253 @@
 from candidate_profile import generate_candidate_profile
 
 
-resume_text = """
-Aditya Kumar
+# ============================================================
+# BASIC CANDIDATE PROFILE TEST
+# ============================================================
 
-EDUCATION
-B.Tech Computer Science
+def test_basic_candidate_profile():
 
-SKILLS
-Java, Python, Spring Boot, PostgreSQL, SQL
+    resume_text = """
+    Aditya Kumar
 
-PROJECTS
-AI Career Intelligence Platform
+    EDUCATION
+    B.Tech Computer Science
 
-Developed backend applications using Java.
-Built REST APIs using Spring Boot.
-Worked with Python for AI development.
-Managed databases using PostgreSQL and SQL.
+    SKILLS
+    Java, Python, Spring Boot, PostgreSQL, SQL
 
-CONTACT
-Email: aditya@example.com
-Phone: 9876543210
-"""
+    PROJECTS
+    AI Career Intelligence Platform
 
+    Developed backend applications using Java.
+    Built REST APIs using Spring Boot.
+    Worked with Python for AI development.
+    Managed databases using PostgreSQL and SQL.
 
-profile = generate_candidate_profile(resume_text)
+    CONTACT
+    Email: aditya@example.com
+    Phone: 9876543210
+    """
 
+    profile = generate_candidate_profile(resume_text)
 
-print("\n========== CANDIDATE PROFILE ==========")
+    print("\n========== CANDIDATE PROFILE ==========")
 
-print("\nSKILLS:")
-print(profile["skills"])
+    print("\nSKILLS:")
+    print(profile["skills"])
 
-print("\nSKILL EVIDENCE:")
-print(profile["skill_evidence"])
+    print("\nSKILL EVIDENCE:")
+    print(profile["skill_evidence"])
 
-print("\nCLASSIFIED SKILL EVIDENCE:")
-print(profile["classified_skill_evidence"])
+    print("\nCLASSIFIED SKILL EVIDENCE:")
+    print(profile["classified_skill_evidence"])
 
-print("\nRESUME QUALITY:")
-print(profile["resume_quality"])
+    print("\nRESUME QUALITY:")
+    print(profile["resume_quality"])
 
-print("\nSTATISTICS:")
-print(profile["statistics"])
+    print("\nSTATISTICS:")
+    print(profile["statistics"])
 
-print("\n=======================================")
+    print("\n=======================================")
 
+    assert profile["profile_status"] == "generated"
 
-# Basic profile tests
-assert profile["profile_status"] == "generated"
-assert profile["statistics"]["total_skills"] > 0
-assert "Java" in profile["skills"]["technical"]
-assert "Spring Boot" in profile["skills"]["technical"]
+    assert profile["statistics"]["total_skills"] > 0
 
+    assert "Java" in profile["skills"]["technical"]
+    assert "Spring Boot" in profile["skills"]["technical"]
 
-# Evidence classification integration tests
-classified = profile["classified_skill_evidence"]
+    print("Candidate profile test passed!")
 
-assert isinstance(classified, dict)
-
-for skill, evidence_items in classified.items():
-    for item in evidence_items:
-        assert "line" in item
-        assert "evidence_type" in item
-        assert "signal_strength" in item
-        assert "explanation" in item
-
-# Resume section integration tests
-sections = profile["resume_sections"]
-
-assert isinstance(sections, dict)
-
-assert "education" in sections
-assert "skills" in sections
-assert "projects" in sections
-
-assert "B.Tech Computer Science" in sections["education"]
-
-assert any(
-    "Java" in line and "Python" in line
-    for line in sections["skills"]
-)
-
-assert any(
-    "Developed backend applications" in line
-    for line in sections["projects"]
-)
-
-print("Resume section integration passed!")
-
-print("\nEvidence classification integration passed!")
+    return profile
 
 
-# Project extraction integration tests
+# ============================================================
+# EVIDENCE CLASSIFICATION INTEGRATION
+# ============================================================
 
-projects = profile["projects"]
+def test_evidence_classification_integration():
 
-assert isinstance(projects, list)
-assert len(projects) > 0
+    profile = test_basic_candidate_profile()
 
-first_project = projects[0]
+    classified = profile["classified_skill_evidence"]
 
-assert first_project["project_name"] == (
-    "AI Career Intelligence Platform"
-)
+    assert isinstance(classified, dict)
 
-assert "Java" in first_project["technologies"]
-assert "Spring Boot" in first_project["technologies"]
-assert "Python" in first_project["technologies"]
+    for skill, evidence_items in classified.items():
 
-assert len(first_project["description"]) > 0
+        for item in evidence_items:
 
-# Education extraction tests
-assert "education" in profile
+            assert "line" in item
+            assert "evidence_type" in item
+            assert "signal_strength" in item
+            assert "explanation" in item
 
-assert len(profile["education"]) > 0
+    print("Evidence classification integration passed!")
 
-assert profile["education"][0]["degree"] is not None
 
-assert profile["education"][0]["field_of_study"] == "Computer Science"
+# ============================================================
+# RESUME SECTION INTEGRATION
+# ============================================================
 
-print("Project extraction integration passed!")
-print("Candidate profile test passed!")
+def test_resume_section_integration():
 
-# Professional experience integration test
+    resume_text = """
+    Aditya Kumar
 
-experience_resume = """
-Aditya Kumar
+    EDUCATION
+    B.Tech Computer Science
 
-EXPERIENCE
+    SKILLS
+    Java, Python, Spring Boot, PostgreSQL, SQL
 
-Software Engineer Intern | Google
-January 2025 - June 2025
-Developed REST APIs using Java.
-Improved API performance by 35%.
-"""
+    PROJECTS
+    AI Career Intelligence Platform
 
-experience_profile = generate_candidate_profile(experience_resume)
+    Developed backend applications using Java.
+    Built REST APIs using Spring Boot.
+    """
 
-experience = experience_profile["professional_experience"]
+    profile = generate_candidate_profile(resume_text)
 
-assert len(experience["records"]) == 1
+    sections = profile["resume_sections"]
 
-assert experience["records"][0]["job_title"] == "Software Engineer Intern"
+    assert isinstance(sections, dict)
 
-assert experience["records"][0]["company"] == "Google"
+    assert "education" in sections
+    assert "skills" in sections
+    assert "projects" in sections
 
-assert experience["summary"]["total_months"] == 6
+    assert "B.Tech Computer Science" in sections["education"]
 
-assert len(experience["records"][0]["achievements"]) > 0
+    assert any(
+        "Java" in line and "Python" in line
+        for line in sections["skills"]
+    )
 
-assert "35%" in experience["records"][0]["achievement_metrics"][0]["metrics"]
+    assert any(
+        "Developed backend applications" in line
+        for line in sections["projects"]
+    )
 
-print("Professional experience integration passed!")
+    print("Resume section integration passed!")
 
-# Career timeline integration test
+
+# ============================================================
+# PROJECT EXTRACTION INTEGRATION
+# ============================================================
+
+def test_project_extraction_integration():
+
+    resume_text = """
+    Aditya Kumar
+
+    PROJECTS
+    AI Career Intelligence Platform
+
+    Developed backend applications using Java.
+    Built REST APIs using Spring Boot.
+    Worked with Python for AI development.
+    Managed databases using PostgreSQL and SQL.
+    """
+
+    profile = generate_candidate_profile(resume_text)
+
+    projects = profile["projects"]
+
+    assert isinstance(projects, list)
+    assert len(projects) > 0
+
+    first_project = projects[0]
+
+    assert first_project["project_name"] == (
+        "AI Career Intelligence Platform"
+    )
+
+    assert "Java" in first_project["technologies"]
+    assert "Spring Boot" in first_project["technologies"]
+    assert "Python" in first_project["technologies"]
+
+    assert len(first_project["description"]) > 0
+
+    print("Project extraction integration passed!")
+
+
+# ============================================================
+# EDUCATION EXTRACTION INTEGRATION
+# ============================================================
+
+def test_education_extraction_integration():
+
+    resume_text = """
+    Aditya Kumar
+
+    EDUCATION
+    B.Tech Computer Science
+    """
+
+    profile = generate_candidate_profile(resume_text)
+
+    assert "education" in profile
+
+    assert len(profile["education"]) > 0
+
+    assert profile["education"][0]["degree"] is not None
+
+    assert profile["education"][0]["field_of_study"] == (
+        "Computer Science"
+    )
+
+    print("Education extraction integration passed!")
+
+
+# ============================================================
+# PROFESSIONAL EXPERIENCE INTEGRATION
+# ============================================================
+
+def test_professional_experience_integration():
+
+    experience_resume = """
+    Aditya Kumar
+
+    EXPERIENCE
+
+    Software Engineer Intern | Google
+    January 2025 - June 2025
+
+    Developed REST APIs using Java.
+    Improved API performance by 35%.
+    """
+
+    profile = generate_candidate_profile(experience_resume)
+
+    experience = profile["professional_experience"]
+
+    assert len(experience["records"]) == 1
+
+    assert (
+        experience["records"][0]["job_title"]
+        == "Software Engineer Intern"
+    )
+
+    assert experience["records"][0]["company"] == "Google"
+
+    assert experience["summary"]["total_months"] == 6
+
+    assert len(
+        experience["records"][0]["achievements"]
+    ) > 0
+
+    assert "35%" in (
+        experience["records"][0]["achievement_metrics"][0]["metrics"]
+    )
+
+    print("Professional experience integration passed!")
+
+
+# ============================================================
+# CAREER TIMELINE INTEGRATION
+# ============================================================
 
 def test_career_timeline_integration():
 
@@ -165,6 +258,7 @@ def test_career_timeline_integration():
 
     Software Engineer Intern | Google
     January 2025 - June 2025
+
     Developed REST APIs using Java.
     Improved API performance by 35%.
     """
@@ -179,12 +273,15 @@ def test_career_timeline_integration():
     assert "summary" in timeline
 
     assert timeline["summary"]["total_jobs"] == 1
+
     assert timeline["timeline"][0]["company"] == "Google"
 
+    print("Career timeline integration passed!")
 
-test_career_timeline_integration()
 
-print("Career timeline integration passed!")
+# ============================================================
+# CAREER PROGRESSION INTEGRATION
+# ============================================================
 
 def test_career_progression_integration():
 
@@ -218,7 +315,9 @@ def test_career_progression_integration():
     print("Career progression integration passed!")
 
 
-test_career_progression_integration()
+# ============================================================
+# CAREER INTELLIGENCE SCORING INTEGRATION
+# ============================================================
 
 def test_career_scoring_integration():
 
@@ -256,96 +355,112 @@ def test_career_scoring_integration():
 
     assert intelligence["score"] is not None
 
-    assert intelligence["dimensions"]["technical_skills"]["score"] is not None
+    assert (
+        intelligence["dimensions"]["technical_skills"]["score"]
+        is not None
+    )
 
     print("Career intelligence scoring integration passed!")
 
-    test_career_scoring_integration()
 
-    def test_score_explanation_integration():
+# ============================================================
+# CAREER SCORE EXPLANATION INTEGRATION
+# ============================================================
 
-        resume_text = """
-        Aditya Kumar
+def test_score_explanation_integration():
 
-        EDUCATION
-        B.Tech Computer Science
+    resume_text = """
+    Aditya Kumar
 
-        SKILLS
-        Java, Python, Spring Boot, PostgreSQL, SQL
+    EDUCATION
+    B.Tech Computer Science
 
-        PROJECTS
-        AI Career Intelligence Platform
+    SKILLS
+    Java, Python, Spring Boot, PostgreSQL, SQL
 
-        Developed backend applications using Java.
-        Built REST APIs using Spring Boot.
-        Worked with Python for AI development.
-        Managed databases using PostgreSQL and SQL.
+    PROJECTS
+    AI Career Intelligence Platform
 
-        CONTACT
-        Email: aditya@example.com
-        Phone: 9876543210
-        """
+    Developed backend applications using Java.
+    Built REST APIs using Spring Boot.
+    Worked with Python for AI development.
+    Managed databases using PostgreSQL and SQL.
 
-        profile = generate_candidate_profile(resume_text)
+    CONTACT
+    Email: aditya@example.com
+    Phone: 9876543210
+    """
 
-        explanation = profile["career_explanation"]
+    profile = generate_candidate_profile(resume_text)
 
-        assert "overall_score" in explanation
-        assert "dimension_explanations" in explanation
-        assert "limitations" in explanation
+    explanation = profile["career_explanation"]
 
-        assert explanation["overall_score"] == (
-            profile["career_intelligence"]["score"]
-        )
+    assert "overall_score" in explanation
+    assert "dimension_explanations" in explanation
+    assert "limitations" in explanation
 
-        assert "technical_skills" in explanation["dimension_explanations"]
+    assert explanation["overall_score"] == (
+        profile["career_intelligence"]["score"]
+    )
 
-        assert len(explanation["limitations"]) > 0
+    assert (
+        "technical_skills"
+        in explanation["dimension_explanations"]
+    )
 
-        print("Score explanation integration passed!")
-        test_score_explanation_integration()
+    assert len(explanation["limitations"]) > 0
 
-        def test_career_recommendation_integration():
-
-            resume_text = """
-            Aditya Kumar
-
-            EDUCATION
-            B.Tech Computer Science
-
-            SKILLS
-            Java, Python, Spring Boot, PostgreSQL, SQL, Git
-
-            PROJECTS
-            AI Career Intelligence Platform
-
-            Developed backend applications using Java.
-            Built REST APIs using Spring Boot.
-            Worked with Python for AI development.
-            Managed databases using PostgreSQL and SQL.
-
-            CONTACT
-            Email: aditya@example.com
-            Phone: 9876543210
-            """
-
-            profile = generate_candidate_profile(resume_text)
-
-            result = profile["career_recommendations"]
-
-            assert "recommendations" in result
-            assert len(result["recommendations"]) > 0
-
-            assert "career_path" in result["recommendations"][0]
-            assert "alignment_score" in result["recommendations"][0]
-            assert "missing_skills" in result["recommendations"][0]
-
-            print("Career recommendation integration passed!")
+    print("Score explanation integration passed!")
 
 
-        test_career_recommendation_integration()
+# ============================================================
+# CAREER RECOMMENDATION INTEGRATION
+# ============================================================
 
-# Achievement Quality Intelligence integration test
+def test_career_recommendation_integration():
+
+    resume_text = """
+    Aditya Kumar
+
+    EDUCATION
+    B.Tech Computer Science
+
+    SKILLS
+    Java, Python, Spring Boot, PostgreSQL, SQL, Git
+
+    PROJECTS
+    AI Career Intelligence Platform
+
+    Developed backend applications using Java.
+    Built REST APIs using Spring Boot.
+    Worked with Python for AI development.
+    Managed databases using PostgreSQL and SQL.
+
+    CONTACT
+    Email: aditya@example.com
+    Phone: 9876543210
+    """
+
+    profile = generate_candidate_profile(resume_text)
+
+    result = profile["career_recommendations"]
+
+    assert "recommendations" in result
+
+    assert len(result["recommendations"]) > 0
+
+    first_recommendation = result["recommendations"][0]
+
+    assert "career_path" in first_recommendation
+    assert "alignment_score" in first_recommendation
+    assert "missing_skills" in first_recommendation
+
+    print("Career recommendation integration passed!")
+
+
+# ============================================================
+# ACHIEVEMENT QUALITY INTEGRATION
+# ============================================================
 
 def test_achievement_quality_integration():
 
@@ -360,7 +475,6 @@ def test_achievement_quality_integration():
     Developed REST APIs using Java.
     Improved API performance by 35%.
     Generated ₹5 lakh in revenue.
-
     """
 
     profile = generate_candidate_profile(resume_text)
@@ -383,4 +497,99 @@ def test_achievement_quality_integration():
     print("Achievement quality integration passed!")
 
 
-test_achievement_quality_integration()
+# ============================================================
+# ACHIEVEMENT SCORING INTEGRATION
+# ============================================================
+
+def test_achievement_scoring_integration():
+
+    resume_text = """
+    Aditya Kumar
+
+    EXPERIENCE
+
+    Software Engineer Intern | Google
+    January 2025 - June 2025
+
+    Developed REST APIs using Java.
+    Improved API performance by 35%.
+    Generated ₹5 lakh in revenue.
+    """
+
+    profile = generate_candidate_profile(resume_text)
+
+    assert "achievement_scoring" in profile
+
+    scoring = profile["achievement_scoring"]
+
+    assert scoring["total_scored"] > 0
+
+    assert isinstance(scoring["individual_scores"], list)
+
+    assert scoring["average_score"] is not None
+
+    assert 0 <= scoring["average_score"] <= 100
+
+    for achievement in scoring["individual_scores"]:
+
+        assert "statement" in achievement
+        assert "score" in achievement
+
+        assert 0 <= achievement["score"] <= 100
+
+    print("Achievement scoring integration passed!")
+
+
+# ============================================================
+# EMPTY RESUME ACHIEVEMENT SCORING
+# ============================================================
+
+def test_empty_resume_achievement_scoring():
+
+    try:
+        generate_candidate_profile("")
+
+        assert False, "Expected ValueError for empty resume."
+
+    except ValueError as error:
+
+        assert str(error) == "Resume text cannot be empty."
+
+    print("Empty resume validation passed!")
+
+
+# ============================================================
+# RUN ALL TESTS
+# ============================================================
+
+if __name__ == "__main__":
+
+    test_basic_candidate_profile()
+
+    test_evidence_classification_integration()
+
+    test_resume_section_integration()
+
+    test_project_extraction_integration()
+
+    test_education_extraction_integration()
+
+    test_professional_experience_integration()
+
+    test_career_timeline_integration()
+
+    test_career_progression_integration()
+
+    test_career_scoring_integration()
+
+    test_score_explanation_integration()
+
+    test_career_recommendation_integration()
+
+    test_achievement_quality_integration()
+
+    test_achievement_scoring_integration()
+
+    test_empty_resume_achievement_scoring()
+
+    print("\nALL CANDIDATE PROFILE TESTS PASSED!")
