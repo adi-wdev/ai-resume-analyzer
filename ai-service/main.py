@@ -15,6 +15,11 @@ from multi_job_matcher import compare_multiple_jobs
 from candidate_profile import generate_candidate_profile
 from skill_gap_analyzer import analyze_skill_gaps
 from achievement_workflow import run_achievement_improvement_workflow
+from achievement_session_service import (
+    start_achievement_session,
+    continue_achievement_session,
+    retrieve_achievement_session
+)
 
 app = FastAPI(
     title="AI Resume Analyzer",
@@ -57,6 +62,13 @@ class CareerSkillGapRequest(BaseModel):
 
 class AchievementWorkflowRequest(BaseModel):
     original_statement: str = Field(min_length=1)
+    candidate_answers: dict[str, str] = Field(default_factory=dict)
+
+class AchievementSessionRequest(BaseModel):
+    original_statement: str = Field(min_length=1)
+
+
+class AchievementSessionUpdateRequest(BaseModel):
     candidate_answers: dict[str, str] = Field(default_factory=dict)
 
 @app.get("/")
@@ -322,6 +334,85 @@ def improve_achievement(request: AchievementWorkflowRequest):
         raise HTTPException(
             status_code=400,
             detail=str(error)
+        )
+
+# ==========================================
+# Achievement Session APIs
+# ==========================================
+
+@app.post("/achievement-sessions")
+def create_achievement_session_api(
+    request: AchievementSessionRequest
+):
+
+    try:
+        session = start_achievement_session(
+            request.original_statement
+        )
+
+        return {
+            "message": "Achievement session created successfully",
+            "session": session
+        }
+
+    except ValueError as e:
+        raise HTTPException(
+            status_code=400,
+            detail=str(e)
+        )
+
+
+@app.patch("/achievement-sessions/{session_id}")
+def update_achievement_session_api(
+    session_id: str,
+    request: AchievementSessionUpdateRequest
+):
+
+    try:
+        session = continue_achievement_session(
+            session_id,
+            request.candidate_answers
+        )
+
+        if session is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Achievement session not found."
+            )
+
+        return {
+            "message": "Achievement session updated successfully",
+            "session": session
+        }
+
+    except ValueError as e:
+        raise HTTPException(
+            status_code=400,
+            detail=str(e)
+        )
+
+
+@app.get("/achievement-sessions/{session_id}")
+def get_achievement_session_api(session_id: str):
+
+    try:
+        session = retrieve_achievement_session(session_id)
+
+        if session is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Achievement session not found."
+            )
+
+        return {
+            "message": "Achievement session retrieved successfully",
+            "session": session
+        }
+
+    except ValueError as e:
+        raise HTTPException(
+            status_code=400,
+            detail=str(e)
         )
 
 @app.get("/about")
