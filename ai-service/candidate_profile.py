@@ -15,6 +15,7 @@ from career_recommender import recommend_career_paths
 from skill_gap_analyzer import analyze_skill_gaps
 from achievement_analyzer import analyze_achievement_quality
 from achievement_scorer import score_achievement
+from achievement_analytics import analyze_achievement_scores
 
 def generate_candidate_profile(resume_text, target_role=None):
 
@@ -84,13 +85,18 @@ def generate_candidate_profile(resume_text, target_role=None):
         "individual_scores": scored_achievements
     }
 
-    # Step 8: Calculate evidence statistics
+    # Step 8: Analyze achievement performance
+    achievement_analytics = analyze_achievement_scores(
+        scored_achievements
+    )
+
+    # Step 9: Calculate evidence statistics
     total_evidence_items = sum(
         len(lines)
         for lines in evidence.values()
     )
 
-    # Step 9: Generate structured profile
+    # Step 10: Generate structured profile
     profile = {
         "profile_version": "1.0",
         "profile_status": "generated",
@@ -106,6 +112,7 @@ def generate_candidate_profile(resume_text, target_role=None):
         "career_progression": career_progression,
         "achievement_quality": achievement_analysis,
         "achievement_scoring": achievement_scoring,
+        "achievement_analytics": achievement_analytics,
 
         "skills": {
             "technical": skills,
@@ -138,7 +145,7 @@ def generate_candidate_profile(resume_text, target_role=None):
         recommend_career_paths(profile)
     )
 
-    # Step 10: Analyze career skill gaps when a target role is provided
+    # Step 11: Analyze career skill gaps when a target role is provided
     if target_role:
         profile["career_skill_gaps"] = analyze_skill_gaps(
             profile,

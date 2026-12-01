@@ -539,6 +539,50 @@ def test_achievement_scoring_integration():
 
     print("Achievement scoring integration passed!")
 
+# ============================================================
+# ACHIEVEMENT ANALYTICS INTEGRATION
+# ============================================================
+
+def test_achievement_analytics_integration():
+
+    resume_text = """
+    Aditya Kumar
+
+    EXPERIENCE
+
+    Software Engineer Intern | Google
+    January 2025 - June 2025
+
+    Developed REST APIs using Java.
+    Improved API performance by 35%.
+    Generated ₹5 lakh in revenue.
+    """
+
+    profile = generate_candidate_profile(resume_text)
+
+    assert "achievement_analytics" in profile
+
+    analytics = profile["achievement_analytics"]
+
+    assert analytics["total_achievements"] > 0
+
+    assert analytics["average_score"] is not None
+
+    assert 0 <= analytics["average_score"] <= 100
+
+    assert isinstance(analytics["dimension_analysis"], dict)
+
+    assert isinstance(analytics["strongest_dimensions"], list)
+
+    assert isinstance(analytics["improvement_areas"], list)
+
+    assert isinstance(analytics["rating_distribution"], dict)
+
+    assert isinstance(analytics["recommendations"], list)
+
+    assert analytics["overall_insight"]
+
+    print("Achievement analytics integration passed!")
 
 # ============================================================
 # EMPTY RESUME ACHIEVEMENT SCORING
