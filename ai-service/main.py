@@ -14,6 +14,7 @@ from pdf_parser import extract_text_from_pdf
 from multi_job_matcher import compare_multiple_jobs
 from candidate_profile import generate_candidate_profile
 from skill_gap_analyzer import analyze_skill_gaps
+from achievement_workflow import run_achievement_improvement_workflow
 
 app = FastAPI(
     title="AI Resume Analyzer",
@@ -53,6 +54,10 @@ class ATSCheckRequest(BaseModel):
 class CareerSkillGapRequest(BaseModel):
     resume_text: str = Field(min_length=1)
     target_role: str = Field(min_length=1)
+
+class AchievementWorkflowRequest(BaseModel):
+    original_statement: str = Field(min_length=1)
+    candidate_answers: dict[str, str] = Field(default_factory=dict)
 
 @app.get("/")
 def home():
@@ -290,6 +295,26 @@ def career_skill_gaps(request: CareerSkillGapRequest):
 
         return {
             "message": "Career skill gap analysis completed successfully",
+            "result": result
+        }
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+@app.post("/improve-achievement")
+def improve_achievement(request: AchievementWorkflowRequest):
+
+    try:
+        result = run_achievement_improvement_workflow(
+            request.original_statement,
+            request.candidate_answers
+        )
+
+        return {
+            "message": "Achievement improvement workflow completed successfully",
             "result": result
         }
 
