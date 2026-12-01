@@ -585,6 +585,52 @@ def test_achievement_analytics_integration():
     print("Achievement analytics integration passed!")
 
 # ============================================================
+# ACHIEVEMENT IMPROVEMENT INTEGRATION
+# ============================================================
+
+def test_achievement_improvement_integration():
+
+    resume_text = """
+    Aditya Kumar
+
+    EXPERIENCE
+
+    Software Engineer Intern | Google
+    January 2025 - June 2025
+
+    Developed REST APIs using Java.
+    Improved API performance by 35%.
+    Generated ₹5 lakh in revenue.
+    """
+
+    profile = generate_candidate_profile(resume_text)
+
+    assert "achievement_improvements" in profile
+
+    improvements = profile["achievement_improvements"]
+
+    scoring = profile["achievement_scoring"]
+
+    assert isinstance(improvements, list)
+
+    assert len(improvements) == scoring["total_scored"]
+
+    for item in improvements:
+
+        assert "original_statement" in item
+        assert "current_score" in item
+        assert "current_rating" in item
+        assert "strengths" in item
+        assert "improvement_details" in item
+        assert "total_improvement_areas" in item
+        assert "accuracy_notice" in item
+
+        assert isinstance(item["strengths"], list)
+        assert isinstance(item["improvement_details"], list)
+
+    print("Achievement improvement integration passed!")
+
+# ============================================================
 # EMPTY RESUME ACHIEVEMENT SCORING
 # ============================================================
 
@@ -633,6 +679,10 @@ if __name__ == "__main__":
     test_achievement_quality_integration()
 
     test_achievement_scoring_integration()
+
+    test_achievement_analytics_integration()
+
+    test_achievement_improvement_integration()
 
     test_empty_resume_achievement_scoring()
 
