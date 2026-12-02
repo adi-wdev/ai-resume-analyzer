@@ -11,6 +11,10 @@ from achievement_rewriter import (
     rewrite_achievement
 )
 
+from achievement_evidence_analyzer import (
+    analyze_achievement_evidence
+)
+
 
 def run_achievement_improvement_workflow(
     original_statement,
@@ -18,7 +22,7 @@ def run_achievement_improvement_workflow(
 ):
     """
     Coordinates achievement fact collection,
-    validation and professional rewriting.
+    validation, evidence analysis and professional rewriting.
     """
 
     # Step 1: Identify information needed.
@@ -50,7 +54,17 @@ def run_achievement_improvement_workflow(
     else:
         validation = None
 
-    # Step 4: Generate an improved achievement draft.
+    # Step 4: Analyze evidence against individual claims.
+    if candidate_facts:
+
+        evidence_analysis = analyze_achievement_evidence(
+            candidate_facts
+        )
+
+    else:
+        evidence_analysis = None
+
+    # Step 5: Generate an improved achievement draft.
     rewriting = rewrite_achievement(
         candidate_facts
     )
@@ -63,8 +77,7 @@ def run_achievement_improvement_workflow(
         for question in submission["remaining_questions"]
     ]
 
-
-    # Step 5: Determine overall workflow status.
+    # Step 6: Determine overall workflow status.
     if not candidate_facts:
         workflow_status = "Awaiting Candidate Input"
 
@@ -88,13 +101,17 @@ def run_achievement_improvement_workflow(
 
         "fact_validation": validation,
 
+        "evidence_analysis": evidence_analysis,
+
         "achievement_rewriting": rewriting,
 
         "independently_verified": False,
 
         "accuracy_notice": (
             "Candidate-provided information is not independently "
-            "verified. Review validation flags and supporting evidence "
-            "before using the generated achievement in a resume."
+            "verified. Evidence analysis evaluates textual relevance "
+            "only and does not establish factual accuracy. Review "
+            "validation flags and supporting evidence before using "
+            "the generated achievement in a resume."
         )
     }

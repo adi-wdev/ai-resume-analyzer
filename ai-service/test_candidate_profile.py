@@ -2,10 +2,10 @@ from candidate_profile import generate_candidate_profile
 
 
 # ============================================================
-# BASIC CANDIDATE PROFILE TEST
+# BASIC CANDIDATE PROFILE HELPER
 # ============================================================
 
-def test_basic_candidate_profile():
+def build_basic_candidate_profile():
 
     resume_text = """
     Aditya Kumar
@@ -51,15 +51,25 @@ def test_basic_candidate_profile():
     print("\n=======================================")
 
     assert profile["profile_status"] == "generated"
-
     assert profile["statistics"]["total_skills"] > 0
-
     assert "Java" in profile["skills"]["technical"]
     assert "Spring Boot" in profile["skills"]["technical"]
 
-    print("Candidate profile test passed!")
-
     return profile
+
+
+# ============================================================
+# BASIC CANDIDATE PROFILE TEST
+# ============================================================
+
+def test_basic_candidate_profile():
+
+    profile = build_basic_candidate_profile()
+
+    assert profile["profile_status"] == "generated"
+    assert profile["statistics"]["total_skills"] > 0
+    assert "Java" in profile["skills"]["technical"]
+    assert "Spring Boot" in profile["skills"]["technical"]
 
 
 # ============================================================
@@ -68,7 +78,7 @@ def test_basic_candidate_profile():
 
 def test_evidence_classification_integration():
 
-    profile = test_basic_candidate_profile()
+    profile = build_basic_candidate_profile()
 
     classified = profile["classified_skill_evidence"]
 
@@ -307,9 +317,7 @@ def test_career_progression_integration():
     assert "summary" in progression
 
     assert progression["summary"]["total_roles"] == 2
-
     assert progression["summary"]["promotion_signals"] == 1
-
     assert progression["summary"]["leadership_growth_signals"] == 1
 
     print("Career progression integration passed!")
@@ -491,7 +499,6 @@ def test_achievement_quality_integration():
     assert "suggestions" in achievement
 
     assert achievement["quality_summary"]["quantified_count"] >= 2
-
     assert achievement["quality_summary"]["strong_count"] >= 2
 
     print("Achievement quality integration passed!")
@@ -523,7 +530,6 @@ def test_achievement_scoring_integration():
     scoring = profile["achievement_scoring"]
 
     assert scoring["total_scored"] > 0
-
     assert isinstance(scoring["individual_scores"], list)
 
     assert scoring["average_score"] is not None
@@ -538,6 +544,7 @@ def test_achievement_scoring_integration():
         assert 0 <= achievement["score"] <= 100
 
     print("Achievement scoring integration passed!")
+
 
 # ============================================================
 # ACHIEVEMENT ANALYTICS INTEGRATION
@@ -565,24 +572,20 @@ def test_achievement_analytics_integration():
     analytics = profile["achievement_analytics"]
 
     assert analytics["total_achievements"] > 0
-
     assert analytics["average_score"] is not None
 
     assert 0 <= analytics["average_score"] <= 100
 
     assert isinstance(analytics["dimension_analysis"], dict)
-
     assert isinstance(analytics["strongest_dimensions"], list)
-
     assert isinstance(analytics["improvement_areas"], list)
-
     assert isinstance(analytics["rating_distribution"], dict)
-
     assert isinstance(analytics["recommendations"], list)
 
     assert analytics["overall_insight"]
 
     print("Achievement analytics integration passed!")
+
 
 # ============================================================
 # ACHIEVEMENT IMPROVEMENT INTEGRATION
@@ -629,6 +632,7 @@ def test_achievement_improvement_integration():
         assert isinstance(item["improvement_details"], list)
 
     print("Achievement improvement integration passed!")
+
 
 # ============================================================
 # EMPTY RESUME ACHIEVEMENT SCORING
