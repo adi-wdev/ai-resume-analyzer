@@ -15,14 +15,18 @@ from achievement_evidence_analyzer import (
     analyze_achievement_evidence
 )
 
+from achievement_completeness_assessor import (
+    assess_achievement_completeness
+)
+
 
 def run_achievement_improvement_workflow(
     original_statement,
     candidate_answers
 ):
     """
-    Coordinates achievement fact collection,
-    validation, evidence analysis and professional rewriting.
+    Coordinates achievement fact collection, validation,
+    evidence analysis, completeness assessment and rewriting.
     """
 
     # Step 1: Identify information needed.
@@ -38,7 +42,6 @@ def run_achievement_improvement_workflow(
 
     candidate_facts = submission["candidate_facts"]
 
-    # Synchronize collection status with candidate submission.
     collection["candidate_submission_status"] = (
         submission["collection_status"]
     )
@@ -64,12 +67,16 @@ def run_achievement_improvement_workflow(
     else:
         evidence_analysis = None
 
-    # Step 5: Generate an improved achievement draft.
+    # Step 5: Assess achievement information completeness.
+    completeness_assessment = assess_achievement_completeness(
+        candidate_facts
+    )
+
+    # Step 6: Generate an improved achievement draft.
     rewriting = rewrite_achievement(
         candidate_facts
     )
 
-    # Preserve missing information in the rewriting response.
     rewriting["missing_facts"] = submission["missing_facts"]
 
     rewriting["missing_information"] = [
@@ -77,7 +84,7 @@ def run_achievement_improvement_workflow(
         for question in submission["remaining_questions"]
     ]
 
-    # Step 6: Determine overall workflow status.
+    # Step 7: Determine overall workflow status.
     if not candidate_facts:
         workflow_status = "Awaiting Candidate Input"
 
@@ -103,6 +110,8 @@ def run_achievement_improvement_workflow(
 
         "evidence_analysis": evidence_analysis,
 
+        "achievement_completeness": completeness_assessment,
+
         "achievement_rewriting": rewriting,
 
         "independently_verified": False,
@@ -110,8 +119,9 @@ def run_achievement_improvement_workflow(
         "accuracy_notice": (
             "Candidate-provided information is not independently "
             "verified. Evidence analysis evaluates textual relevance "
-            "only and does not establish factual accuracy. Review "
-            "validation flags and supporting evidence before using "
-            "the generated achievement in a resume."
+            "only and does not establish factual accuracy. Completeness "
+            "assessment evaluates information coverage, not truthfulness. "
+            "Review validation flags and supporting evidence before "
+            "using the generated achievement in a resume."
         )
     }

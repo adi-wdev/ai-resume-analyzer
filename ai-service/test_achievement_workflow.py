@@ -213,6 +213,99 @@ def test_evidence_analysis_never_claims_independent_verification():
 
         assert assessment["human_review_required"] is True
 
+def test_completeness_assessment_is_included():
+
+    result = run_achievement_improvement_workflow(
+        "Worked on backend development",
+        {
+            "action": "Developed REST APIs using Spring Boot.",
+            "technology": (
+                "Used Java and Spring Boot to develop REST APIs "
+                "with PostgreSQL."
+            ),
+            "problem": (
+                "The existing application had slow API response times."
+            ),
+            "impact": "Reduced API response time by 40%.",
+            "scope": "Implemented 25 REST API endpoints.",
+            "evidence": (
+                "Compared response times using recorded performance tests."
+            )
+        }
+    )
+
+    assessment = result["achievement_completeness"]
+
+    assert assessment is not None
+
+    assert assessment["summary"]["total_dimensions"] == 7
+
+    assert assessment["overall_status"] == "INFORMATION_COMPLETE"
+
+
+def test_completeness_assessment_identifies_missing_information():
+
+    result = run_achievement_improvement_workflow(
+        "Worked on backend development",
+        {
+            "action": "Developed REST APIs"
+        }
+    )
+
+    assessment = result["achievement_completeness"]
+
+    assert assessment["overall_status"] == "INCOMPLETE"
+
+    assert assessment["summary"]["missing_count"] > 0
+
+    assert "impact" in assessment["missing_dimensions"]
+
+
+def test_completeness_assessment_runs_without_candidate_answers():
+
+    result = run_achievement_improvement_workflow(
+        "Worked on backend development",
+        {}
+    )
+
+    assessment = result["achievement_completeness"]
+
+    assert assessment is not None
+
+    assert assessment["summary"]["missing_count"] == 7
+
+    assert assessment["overall_status"] == "INCOMPLETE"
+
+
+def test_completeness_assessment_generates_follow_up_questions():
+
+    result = run_achievement_improvement_workflow(
+        "Worked on backend development",
+        {
+            "action": "Developed REST APIs"
+        }
+    )
+
+    assessment = result["achievement_completeness"]
+
+    assert len(assessment["follow_up_questions"]) > 0
+
+
+def test_completeness_assessment_does_not_claim_verification():
+
+    result = run_achievement_improvement_workflow(
+        "Worked on backend development",
+        {
+            "action": "Developed REST APIs",
+            "impact": "Improved response time by 40%"
+        }
+    )
+
+    assessment = result["achievement_completeness"]
+
+    assert assessment["independently_verified"] is False
+
+    assert result["independently_verified"] is False
 
 if __name__ == "__main__":
 
@@ -233,5 +326,15 @@ if __name__ == "__main__":
     test_evidence_analysis_is_none_without_candidate_answers()
 
     test_evidence_analysis_never_claims_independent_verification()
+
+    test_completeness_assessment_is_included()
+
+    test_completeness_assessment_identifies_missing_information()
+
+    test_completeness_assessment_runs_without_candidate_answers()
+
+    test_completeness_assessment_generates_follow_up_questions()
+
+    test_completeness_assessment_does_not_claim_verification()
 
     print("\nALL ACHIEVEMENT WORKFLOW TESTS PASSED!")

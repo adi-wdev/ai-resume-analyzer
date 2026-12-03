@@ -20,6 +20,9 @@ from achievement_session_service import (
     continue_achievement_session,
     retrieve_achievement_session
 )
+from candidate_profile_builder import build_candidate_profile
+from candidate_intelligence_engine import generate_candidate_intelligence
+
 
 app = FastAPI(
     title="AI Resume Analyzer",
@@ -70,6 +73,15 @@ class AchievementSessionRequest(BaseModel):
 
 class AchievementSessionUpdateRequest(BaseModel):
     candidate_answers: dict[str, str] = Field(default_factory=dict)
+
+class ResumeEvidenceRequest(BaseModel):
+    resume_text: str = Field(min_length=1)
+
+class CandidateIntelligenceRequest(BaseModel):
+    resume_text: str = Field(min_length=1)
+    candidate_name: str | None = None
+    target_roles: list[str] = Field(default_factory=list)
+
 
 @app.get("/")
 def home():
@@ -284,6 +296,34 @@ def create_candidate_profile(request: ResumeEvidenceRequest):
         return {
             "message": "Candidate intelligence profile generated successfully",
             "profile": profile
+        }
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+@app.post("/candidate-intelligence")
+def create_candidate_intelligence(
+    request: CandidateIntelligenceRequest
+):
+
+    try:
+        # Step 1: Build structured candidate profile
+        profile = build_candidate_profile(
+            resume_text=request.resume_text,
+            candidate_name=request.candidate_name,
+            target_roles=request.target_roles
+        )
+
+        # Step 2: Generate evidence-aware intelligence
+        intelligence = generate_candidate_intelligence(profile)
+
+        return {
+            "message": "Candidate intelligence generated successfully",
+            "profile": profile.model_dump(mode="json"),
+            "intelligence": intelligence
         }
 
     except ValueError as error:
