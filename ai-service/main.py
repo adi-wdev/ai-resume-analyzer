@@ -15,6 +15,7 @@ from multi_job_matcher import compare_multiple_jobs
 from candidate_profile import generate_candidate_profile
 from skill_gap_analyzer import analyze_skill_gaps
 from achievement_workflow import run_achievement_improvement_workflow
+from achievement_intelligence_engine import run_achievement_intelligence
 from achievement_session_service import (
     start_achievement_session,
     continue_achievement_session,
@@ -22,7 +23,12 @@ from achievement_session_service import (
 )
 from candidate_profile_builder import build_candidate_profile
 from candidate_intelligence_engine import generate_candidate_intelligence
+from achievement_progress_repository import (
+    create_progress_snapshot,
+    get_candidate_progress_snapshots
+)
 
+from achievement_progress_tracker import track_achievement_progress
 
 app = FastAPI(
     title="AI Resume Analyzer",
@@ -66,6 +72,13 @@ class CareerSkillGapRequest(BaseModel):
 class AchievementWorkflowRequest(BaseModel):
     original_statement: str = Field(min_length=1)
     candidate_answers: dict[str, str] = Field(default_factory=dict)
+
+class AchievementIntelligenceRequest(BaseModel):
+    achievements: list[str] = Field(default_factory=list)
+    resume_text: str | None = None
+    candidate_facts: dict | None = None
+    progress_snapshots: list[dict] | None = None
+    candidate_id: int | None = Field(default=None, gt=0)
 
 class AchievementSessionRequest(BaseModel):
     original_statement: str = Field(min_length=1)
@@ -376,6 +389,86 @@ def improve_achievement(request: AchievementWorkflowRequest):
             detail=str(error)
         )
 
+@app.post("/achievement-intelligence")
+def achievement_intelligence(request: AchievementIntelligenceRequest):
+
+    try:
+        # Run the existing achievement intelligence engine.
+        result = run_achievement_intelligence(
+            achievements=request.achievements,
+            resume_text=request.resume_text,
+            candidate_facts=request.candidate_facts,
+            progress_snapshots=(
+                request.progress_snapshots
+                if request.candidate_id is None
+                else None
+            )
+        )
+
+        # Automatic historical tracking for registered candidates.
+        if request.candidate_id is not None:
+
+            analytics = result.get("analytics", {})
+
+            analytics = result.get("achievement_analytics", {})
+
+            average_score = analytics.get("average_score")
+
+            # Save only assessments with a valid average score.
+            if average_score is not None:
+
+                dimension_analysis = analytics.get(
+                    "dimension_analysis",
+                    {}
+                )
+
+                dimension_averages = {
+                    dimension: details.get("average_score")
+                    for dimension, details in dimension_analysis.items()
+                    if isinstance(details, dict)
+                    and details.get("average_score") is not None
+                }
+
+                create_progress_snapshot(
+                    candidate_id=request.candidate_id,
+                    average_achievement_score=average_score,
+                    dimension_averages=dimension_averages,
+                    achievement_count=analytics.get(
+                        "total_achievements", 0
+                    ),
+                    engine_version=result.get("engine_version", "unknown")
+                )
+
+            # Retrieve all historical snapshots.
+            historical_snapshots = get_candidate_progress_snapshots(
+                request.candidate_id
+            )
+
+            progress_data = [
+                {
+                    "average_achievement_score": snapshot.average_achievement_score,
+                    "dimension_averages": snapshot.dimension_averages
+                }
+                for snapshot in historical_snapshots
+            ]
+
+            # Calculate progress using the existing tracker.
+            result["achievement_progress"] = (
+                track_achievement_progress(progress_data)
+                if progress_data
+                else None
+            )
+
+        return {
+            "message": "Achievement intelligence analysis completed successfully",
+            "result": result
+        }
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
 # ==========================================
 # Achievement Session APIs
 # ==========================================
