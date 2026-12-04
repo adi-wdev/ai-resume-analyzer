@@ -408,9 +408,7 @@ def achievement_intelligence(request: AchievementIntelligenceRequest):
         # Automatic historical tracking for registered candidates.
         if request.candidate_id is not None:
 
-            analytics = result.get("analytics", {})
-
-            analytics = result.get("achievement_analytics", {})
+            analytics = result.get("achievement_analytics") or {}
 
             average_score = analytics.get("average_score")
 
