@@ -361,3 +361,23 @@ def test_interest_evidence_is_preserved():
 
     assert len(python.evidence) == 1
     assert python.evidence[0].evidence_type == "interest"
+
+def test_no_professional_experience_is_negative_evidence():
+
+    profile = build_candidate_profile(
+        "No professional experience with Java."
+    )
+
+    java = next(
+        skill for skill in profile.skills
+        if skill.name == "Java"
+    )
+
+    assert java.evidence[0].evidence_type == "negative"
+    assert java.evidence[0].signal_strength == "negative"
+
+    assert (
+        java.assessment_status
+        == AssessmentStatus.INSUFFICIENT_EVIDENCE
+    )
+

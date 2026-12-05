@@ -11,7 +11,10 @@ from skill_extractor import extract_skills
 from evidence_extractor import extract_skill_evidence
 from evidence_classifier import classify_skill_evidence
 from resume_section_parser import parse_resume_sections
-
+from candidate_evidence_rules import (
+    MEANINGFUL_EVIDENCE,
+    NEGATIVE_EVIDENCE,
+)
 
 def normalize_text(text):
     """Normalize whitespace and casing for reliable text comparison."""
@@ -75,44 +78,34 @@ def find_evidence_section(evidence_line, sections):
 
 def determine_assessment_status(evidence_records):
     """
-    Determine assessment status from the quality and consistency
-    of the available evidence.
+    Determine assessment status using shared evidence rules.
 
-    Skill mentions, interest, and learning do not independently
-    demonstrate applied capability.
+    Learning, interest and unclear mentions do not establish
+    applied capability.
     """
 
     if not evidence_records:
         return AssessmentStatus.NOT_ASSESSED
 
-    positive_evidence_types = {
-        "leadership",
-        "work_experience",
-        "project_experience",
-        "practical_exposure",
-        "coursework",
+    signals = {
+        record.signal_strength or "unclear"
+        for record in evidence_records
     }
 
-    has_positive_evidence = any(
-        record.evidence_type in positive_evidence_types
-        for record in evidence_records
+    has_positive_evidence = bool(
+        signals.intersection(MEANINGFUL_EVIDENCE)
     )
 
-    has_negative_evidence = any(
-        record.evidence_type == "negative"
-        for record in evidence_records
+    has_negative_evidence = bool(
+        signals.intersection(NEGATIVE_EVIDENCE)
     )
 
-    # Conflicting evidence requires human interpretation.
     if has_positive_evidence and has_negative_evidence:
         return AssessmentStatus.HUMAN_REVIEW_REQUIRED
 
-    # Applied or academic evidence is available.
     if has_positive_evidence:
         return AssessmentStatus.EVIDENCE_AVAILABLE
 
-    # Mentions, interest, learning, or negative-only evidence
-    # are insufficient to establish applied capability.
     return AssessmentStatus.INSUFFICIENT_EVIDENCE
 
 def build_candidate_profile(

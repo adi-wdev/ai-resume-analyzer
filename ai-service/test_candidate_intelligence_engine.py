@@ -177,7 +177,7 @@ def test_full_candidate_intelligence():
 
     result = generate_candidate_intelligence(profile)
 
-    assert result["engine_version"] == "2.0"
+    assert result["engine_version"] == "2.1"
 
     assert "skill_intelligence" in result
     assert "candidate_strengths" in result
@@ -268,3 +268,154 @@ def test_interest_evidence_does_not_count_as_practical_strength():
     strengths = identify_candidate_strengths(analyses)
 
     assert strengths == []
+
+def test_learning_evidence_does_not_count_as_meaningful_coverage():
+
+    profile = build_candidate_profile(
+        "Currently learning Python."
+    )
+
+    result = generate_candidate_intelligence(profile)
+
+    coverage = result["profile_coverage"]
+
+    assert (
+        coverage["meaningful_evidence_coverage"]["skills_with_evidence"]
+        == 0
+    )
+
+
+def test_mixed_evidence_is_not_an_unqualified_strength():
+
+    profile = build_candidate_profile(
+        """
+        PROJECTS
+        Developed applications using Java.
+
+        EXPERIENCE
+        No professional experience with Java.
+        """
+    )
+
+    analyses = [
+        analyze_skill_intelligence(skill)
+        for skill in profile.skills
+    ]
+
+    strengths = identify_candidate_strengths(analyses)
+
+    java = next(
+        item for item in analyses
+        if item["skill"] == "Java"
+    )
+
+    assert java["has_mixed_evidence"] is True
+
+    assert not any(
+        item["skill"] == "Java"
+        for item in strengths
+    )
+
+
+def test_coursework_counts_as_meaningful_but_not_practical_evidence():
+
+    profile = build_candidate_profile(
+        "Completed academic coursework in Python."
+    )
+
+    result = generate_candidate_intelligence(profile)
+
+    coverage = result["profile_coverage"]
+
+    assert (
+        coverage["meaningful_evidence_coverage"]["skills_with_evidence"]
+        == 1
+    )
+
+    assert (
+        coverage["practical_evidence_coverage"]["skills_with_practical_evidence"]
+        == 0
+    )
+
+
+
+def test_skill_intelligence_exposes_original_supporting_evidence():
+
+    profile = build_candidate_profile(
+        "PROJECTS\nDeveloped REST APIs using Java."
+    )
+
+    java = next(
+        skill for skill in profile.skills
+        if skill.name == "Java"
+    )
+
+    result = analyze_skill_intelligence(java)
+
+    assert result["supporting_evidence"]
+    evidence = result["supporting_evidence"][0]
+    assert evidence["text"] == java.evidence[0].text
+    assert evidence["source"] == "resume"
+    assert evidence["source_section"] is not None
+    assert evidence["line_number"] is not None
+    assert evidence["signal_strength"] == "practical"
+    assert result["negative_evidence"] == []
+
+
+def test_negative_evidence_is_returned_separately():
+
+    profile = build_candidate_profile(
+        "No professional experience with Java."
+    )
+
+    java = next(
+        skill for skill in profile.skills
+        if skill.name == "Java"
+    )
+
+    result = analyze_skill_intelligence(java)
+
+    assert result["supporting_evidence"] == []
+    assert len(result["negative_evidence"]) == 1
+    assert result["negative_evidence"][0]["signal_strength"] == "negative"
+    assert "No professional experience" in result["negative_evidence"][0]["text"]
+
+
+def test_candidate_strength_includes_its_supporting_statements():
+
+    profile = build_candidate_profile(
+        "PROJECTS\nBuilt backend applications using Python."
+    )
+
+    analyses = [
+        analyze_skill_intelligence(skill)
+        for skill in profile.skills
+    ]
+
+    strengths = identify_candidate_strengths(analyses)
+    python_strength = next(
+        item for item in strengths
+        if item["skill"] == "Python"
+    )
+
+    assert python_strength["supporting_evidence_count"] >= 1
+    assert python_strength["supporting_evidence"]
+    assert all(
+        item["signal_strength"] in {"practical", "professional", "leadership"}
+        for item in python_strength["supporting_evidence"]
+    )
+
+
+def test_learning_context_is_preserved_without_becoming_strength_evidence():
+
+    profile = build_candidate_profile("Currently learning Python.")
+    python = next(
+        skill for skill in profile.skills
+        if skill.name == "Python"
+    )
+
+    result = analyze_skill_intelligence(python)
+
+    assert result["supporting_evidence"][0]["signal_strength"] == "developing"
+    assert result["negative_evidence"] == []
+    assert identify_candidate_strengths([result]) == []

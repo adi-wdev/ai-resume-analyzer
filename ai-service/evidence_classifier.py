@@ -3,10 +3,13 @@ import re
 
 EVIDENCE_PATTERNS = {
     "negative": [
+        r"\bno professional experience\b",
+        r"\bno work experience\b",
+        r"\bno project experience\b",
+        r"\bno practical experience\b",
         r"\bno experience\b",
         r"\bnot experienced\b",
         r"\bnever used\b",
-        r"\bno practical experience\b",
         r"\bunfamiliar with\b"
     ],
 

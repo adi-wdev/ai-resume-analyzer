@@ -2,35 +2,15 @@ from collections import Counter
 
 from candidate_profile_model import CandidateProfile
 
+from candidate_evidence_rules import (
+    MEANINGFUL_EVIDENCE,
+    PRACTICAL_EVIDENCE,
+    EVIDENCE_RANKING,
+)
 
 # ==========================================
 # EVIDENCE DEFINITIONS
 # ==========================================
-
-POSITIVE_EVIDENCE = {
-    "leadership",
-    "professional",
-    "practical",
-    "academic",
-    "developing",
-}
-
-PRACTICAL_EVIDENCE = {
-    "leadership",
-    "professional",
-    "practical",
-}
-
-EVIDENCE_RANKING = {
-    "leadership": 5,
-    "professional": 4,
-    "practical": 3,
-    "academic": 2,
-    "developing": 1,
-    "low": 0,
-    "unclear": 0,
-    "negative": -1,
-}
 
 EVIDENCE_DESCRIPTIONS = {
     "leadership": "Leadership-related evidence was identified.",
@@ -42,6 +22,26 @@ EVIDENCE_DESCRIPTIONS = {
     "unclear": "The skill is mentioned, but its context is unclear.",
     "negative": "The resume contains a statement indicating missing experience.",
 }
+
+
+def serialize_evidence_record(item):
+    """Return the existing evidence record as a JSON-friendly dictionary."""
+
+    source = item.source
+    if hasattr(source, "value"):
+        source = source.value
+
+    return {
+        "evidence_id": item.evidence_id,
+        "text": item.text,
+        "source": source,
+        "source_section": item.source_section,
+        "line_number": item.line_number,
+        "source_reference": item.source_reference,
+        "evidence_type": item.evidence_type,
+        "signal_strength": item.signal_strength or "unclear",
+        "explanation": item.explanation,
+    }
 
 
 # ==========================================
@@ -61,6 +61,8 @@ def analyze_skill_intelligence(skill):
             "negative_evidence_count": 0,
             "has_mixed_evidence": False,
             "evidence_distribution": {},
+            "supporting_evidence": [],
+            "negative_evidence": [],
             "strongest_evidence": None,
             "evidence_assessment": "no_evidence",
             "insights": [
@@ -71,14 +73,29 @@ def analyze_skill_intelligence(skill):
             ],
         }
 
-    distribution = Counter(
-        item.signal_strength or "unclear"
+    serialized_evidence = [
+        serialize_evidence_record(item)
         for item in evidence_items
+    ]
+
+    supporting_evidence = [
+        item for item in serialized_evidence
+        if item["signal_strength"] != "negative"
+    ]
+
+    negative_evidence = [
+        item for item in serialized_evidence
+        if item["signal_strength"] == "negative"
+    ]
+
+    distribution = Counter(
+        item["signal_strength"]
+        for item in serialized_evidence
     )
 
     positive_count = sum(
         distribution[signal]
-        for signal in POSITIVE_EVIDENCE
+        for signal in MEANINGFUL_EVIDENCE
     )
 
     negative_count = distribution["negative"]
@@ -148,6 +165,8 @@ def analyze_skill_intelligence(skill):
         "negative_evidence_count": negative_count,
         "has_mixed_evidence": has_mixed_evidence,
         "evidence_distribution": dict(distribution),
+        "supporting_evidence": supporting_evidence,
+        "negative_evidence": negative_evidence,
         "strongest_evidence": strongest_evidence,
         "evidence_assessment": assessment,
         "insights": insights,
@@ -172,11 +191,19 @@ def identify_candidate_strengths(skill_analyses):
 
         if practical_count == 0:
             continue
+        if analysis["has_mixed_evidence"]:
+            continue
+
+        practical_evidence = [
+            item for item in analysis.get("supporting_evidence", [])
+            if item.get("signal_strength") in PRACTICAL_EVIDENCE
+        ]
 
         strengths.append({
             "skill": analysis["skill"],
             "evidence_category": analysis["strongest_evidence"],
             "supporting_evidence_count": practical_count,
+            "supporting_evidence": practical_evidence,
             "description": (
                 f"{analysis['skill']} has practical or "
                 "experience-related evidence in the resume."
@@ -282,7 +309,7 @@ def calculate_profile_coverage(profile):
         if skill.evidence:
             skills_with_mentions += 1
 
-        if signals.intersection(POSITIVE_EVIDENCE):
+        if signals.intersection(MEANINGFUL_EVIDENCE):
             skills_with_meaningful_evidence += 1
 
         if signals.intersection(PRACTICAL_EVIDENCE):
@@ -367,7 +394,7 @@ def generate_candidate_intelligence(profile):
 
     return {
         "profile_id": profile.profile_id,
-        "engine_version": "2.0",
+        "engine_version": "2.1",
         "skill_intelligence": skill_analyses,
         "candidate_strengths": strengths,
         "evidence_gaps": evidence_gaps,
