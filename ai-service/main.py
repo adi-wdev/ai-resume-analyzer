@@ -23,6 +23,7 @@ from achievement_session_service import (
 )
 from candidate_profile_builder import build_candidate_profile
 from candidate_intelligence_engine import generate_candidate_intelligence
+from career_readiness_engine import assess_career_readiness
 from achievement_progress_repository import (
     create_progress_snapshot,
     get_candidate_progress_snapshots
@@ -66,6 +67,10 @@ class ATSCheckRequest(BaseModel):
     resume_text: str = Field(min_length=1)
 
 class CareerSkillGapRequest(BaseModel):
+    resume_text: str = Field(min_length=1)
+    target_role: str = Field(min_length=1)
+
+class CareerReadinessRequest(BaseModel):
     resume_text: str = Field(min_length=1)
     target_role: str = Field(min_length=1)
 
@@ -344,6 +349,20 @@ def create_candidate_intelligence(
             status_code=400,
             detail=str(error)
         )
+
+@app.post("/career-readiness")
+def career_readiness(request: CareerReadinessRequest):
+    """Generate an explainable, target-role readiness assessment."""
+    try:
+        profile = generate_candidate_profile(request.resume_text)
+        result = assess_career_readiness(profile, request.target_role)
+        return {
+            "message": "Career readiness assessment completed successfully",
+            "result": result
+        }
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
 
 @app.post("/career-skill-gaps")
 def career_skill_gaps(request: CareerSkillGapRequest):
