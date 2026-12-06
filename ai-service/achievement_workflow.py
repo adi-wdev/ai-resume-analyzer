@@ -1,4 +1,4 @@
-from achievement_fact_collector import (
+﻿from achievement_fact_collector import (
     collect_achievement_facts,
     submit_achievement_facts
 )
@@ -74,7 +74,8 @@ def run_achievement_improvement_workflow(
 
     # Step 6: Generate an improved achievement draft.
     rewriting = rewrite_achievement(
-        candidate_facts
+        candidate_facts,
+        evidence_analysis=evidence_analysis
     )
 
     rewriting["missing_facts"] = submission["missing_facts"]
@@ -125,3 +126,6 @@ def run_achievement_improvement_workflow(
             "using the generated achievement in a resume."
         )
     }
+
+
+

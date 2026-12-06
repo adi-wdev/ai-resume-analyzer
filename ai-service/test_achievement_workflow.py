@@ -338,3 +338,40 @@ if __name__ == "__main__":
     test_completeness_assessment_does_not_claim_verification()
 
     print("\nALL ACHIEVEMENT WORKFLOW TESTS PASSED!")
+
+def test_evidence_analysis_is_passed_to_rewriter():
+
+    result = run_achievement_improvement_workflow(
+        "Worked on backend development",
+        {
+            "action": "Developed REST APIs",
+            "technology": "Java and Spring Boot",
+            "problem": "Slow API response times",
+            "impact": "Improved response time by 40%",
+            "scope": "Used by 1000 users",
+            "evidence": (
+                "Measured API response times before and after optimization"
+            )
+        }
+    )
+
+    evidence_analysis = result["evidence_analysis"]
+    rewriting = result["achievement_rewriting"]
+
+    reviews = {
+        review["claim_category"]: review
+        for review in rewriting["claim_evidence_reviews"]
+    }
+
+    for assessment in evidence_analysis["claim_assessments"]:
+
+        category = assessment["claim_category"]
+        review = reviews[category]
+
+        assert review["support_status"] == assessment["support_status"]
+        assert review["relevance_score"] == assessment["relevance_score"]
+        assert review["human_review_required"] is True
+        assert review["independently_verified"] is False
+
+    assert rewriting["independently_verified"] is False
+

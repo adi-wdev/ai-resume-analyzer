@@ -92,3 +92,80 @@ if __name__ == "__main__":
     test_non_string_answer()
 
     print("\nALL ACHIEVEMENT REWRITER TESTS PASSED!")
+
+def test_rewriter_preserves_claim_with_potentially_relevant_evidence():
+
+    from achievement_rewriter import rewrite_achievement
+
+    result = rewrite_achievement(
+        {
+            "action": "Developed REST APIs using Spring Boot."
+        },
+        evidence_analysis={
+            "claim_assessments": [
+                {
+                    "claim_category": "action",
+                    "support_status": "Potentially Relevant",
+                    "relevance_score": 0.8,
+                    "matching_terms": ["developed", "apis"],
+                    "explanation": "Potentially relevant evidence found."
+                }
+            ]
+        }
+    )
+
+    assert result["rewrite_status"] == "Draft Generated"
+    assert "Developed REST APIs" in result["improved_statement"]
+    assert result["claim_evidence_reviews"][0]["support_status"] == "Potentially Relevant"
+    assert result["claim_evidence_reviews"][0]["human_review_required"] is True
+    assert result["independently_verified"] is False
+
+
+def test_rewriter_preserves_claim_with_weak_evidence():
+
+    from achievement_rewriter import rewrite_achievement
+
+    result = rewrite_achievement(
+        {
+            "action": "Developed REST APIs using Spring Boot."
+        },
+        evidence_analysis={
+            "claim_assessments": [
+                {
+                    "claim_category": "action",
+                    "support_status": "Weak Relevance",
+                    "relevance_score": 0.3,
+                    "matching_terms": ["developed"],
+                    "explanation": "Only weak textual overlap found."
+                }
+            ]
+        }
+    )
+
+    review = result["claim_evidence_reviews"][0]
+
+    assert review["support_status"] == "Weak Relevance"
+    assert review["human_review_required"] is True
+    assert review["independently_verified"] is False
+    assert result["independently_verified"] is False
+
+
+def test_rewriter_marks_claim_unsupported_without_evidence():
+
+    from achievement_rewriter import rewrite_achievement
+
+    result = rewrite_achievement(
+        {
+            "action": "Developed REST APIs using Spring Boot."
+        }
+    )
+
+    review = result["claim_evidence_reviews"][0]
+
+    assert review["support_status"] == "Unsupported"
+    assert review["relevance_score"] == 0.0
+    assert review["human_review_required"] is True
+    assert review["independently_verified"] is False
+    assert result["independently_verified"] is False
+    assert result["improved_statement"] is not None
+
