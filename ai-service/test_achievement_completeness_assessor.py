@@ -631,3 +631,35 @@ def test_team_member_count_is_quantified_scope():
         result["dimensions"]["scope"]["status"]
         == STATUS_PRESENT
     )
+
+def test_faster_response_time_is_recognized_as_impact():
+    facts = {
+        "impact": "40% faster response time"
+    }
+
+    result = assess_achievement_completeness(facts)
+
+    assert (
+        result["dimensions"]["impact"]["status"]
+        == STATUS_PRESENT
+    )
+
+@pytest.mark.parametrize(
+    "impact",
+    [
+        "Generated ₹50,000 in additional revenue.",
+        "Saved $2,500 in operational costs.",
+        "Generated €1,200 in monthly revenue.",
+        "Reduced costs by £500."
+    ]
+)
+def test_currency_based_impact_is_recognized(impact):
+
+    result = assess_achievement_completeness({
+        "impact": impact
+    })
+
+    assert (
+        result["dimensions"]["impact"]["status"]
+        == STATUS_PRESENT
+    )

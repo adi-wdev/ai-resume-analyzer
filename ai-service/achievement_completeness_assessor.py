@@ -14,10 +14,11 @@ It does not independently verify candidate-provided claims.
 IMPACT_OUTCOME_PATTERN = re.compile(
     r"\b("
     r"increased|decreased|reduced|improved|"
-    r"decreased|saved|generated|achieved|"
-    r"accelerated|eliminated|minimized|"
-    r"maximized|boosted|lowered|"
-    r"grew|cut|raised|delivered"
+    r"saved|generated|achieved|accelerated|"
+    r"eliminated|minimized|maximized|boosted|"
+    r"lowered|grew|cut|raised|delivered|"
+    r"faster|slower|shorter|longer|"
+    r"higher|lower|better|worse"
     r")\b",
     re.IGNORECASE
 )
@@ -26,7 +27,7 @@ IMPACT_OUTCOME_PATTERN = re.compile(
 IMPACT_METRIC_PATTERN = re.compile(
     r"("
     r"\d+(?:\.\d+)?\s*%"
-    r"|[₹$€£]\s*\d[\d,.]*"
+    r"|[$₹€£]\s*\d[\d,.]*"
     r"|\d+(?:\.\d+)?\s*"
     r"(?:"
     r"ms|milliseconds|seconds|minutes|hours|days|"
