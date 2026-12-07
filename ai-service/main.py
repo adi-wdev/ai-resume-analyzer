@@ -24,6 +24,9 @@ from achievement_session_service import (
 from candidate_profile_builder import build_candidate_profile
 from candidate_intelligence_engine import generate_candidate_intelligence
 from career_readiness_engine import assess_career_readiness
+from unified_career_intelligence_engine import (
+    generate_unified_career_intelligence
+)
 from achievement_progress_repository import (
     create_progress_snapshot,
     get_candidate_progress_snapshots
@@ -99,6 +102,13 @@ class CandidateIntelligenceRequest(BaseModel):
     resume_text: str = Field(min_length=1)
     candidate_name: str | None = None
     target_roles: list[str] = Field(default_factory=list)
+
+class UnifiedCareerIntelligenceRequest(BaseModel):
+    resume_text: str = Field(min_length=1)
+    target_role: str = Field(min_length=1)
+    candidate_name: str | None = None
+    achievements: list[str] | None = None
+    candidate_facts: dict | None = None
 
 
 @app.get("/")
@@ -363,6 +373,37 @@ def career_readiness(request: CareerReadinessRequest):
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
 
+# ==========================================
+# Unified Career Intelligence API
+# ==========================================
+
+@app.post("/unified-career-intelligence")
+def unified_career_intelligence(
+    request: UnifiedCareerIntelligenceRequest
+):
+    """
+    Generate a complete CareerIQ career intelligence report.
+    """
+
+    try:
+        result = generate_unified_career_intelligence(
+            resume_text=request.resume_text,
+            target_role=request.target_role,
+            candidate_name=request.candidate_name,
+            achievements=request.achievements,
+            candidate_facts=request.candidate_facts
+        )
+
+        return {
+            "message": "Unified career intelligence report generated successfully",
+            "result": result
+        }
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
 
 @app.post("/career-skill-gaps")
 def career_skill_gaps(request: CareerSkillGapRequest):
