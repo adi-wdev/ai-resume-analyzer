@@ -202,7 +202,7 @@ def run_achievement_intelligence(
 
     return {
         "engine": "Achievement Intelligence Engine",
-        "engine_version": "1.3",
+        "engine_version": "1.4",
 
         "achievement_count": len(achievements),
 

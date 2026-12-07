@@ -68,182 +68,222 @@ def _add_recommendation(
     priority,
     title,
     description,
-    source
+    source,
+    priority_score,
+    priority_reason,
+    claim=None,
+    evidence=None
 ):
-    recommendations.append({
+    item = {
         "category": category,
         "priority": priority,
         "title": title,
         "description": description,
-        "source": source
-    })
+        "source": source,
+        "priority_score": round(float(priority_score), 2),
+        "priority_reason": priority_reason
+    }
+
+    # Include the actual claim/evidence context when the recommendation
+    # originates from an evidence assessment.
+    if claim is not None:
+        item["claim"] = claim
+    if evidence is not None:
+        item["evidence"] = evidence
+
+    recommendations.append(item)
+
+
+def _priority_from_score(score):
+    if score >= 55:
+        return "HIGH"
+    if score >= 35:
+        return "MEDIUM"
+    return "LOW"
 
 
 def prioritize_achievement_improvements(report):
     """
-    Generate an ordered improvement plan from an achievement
-    intelligence report.
+    Generate a transparent, deterministic improvement plan.
 
-    Args:
-        report (dict): Output of run_achievement_intelligence().
-
-    Returns:
-        dict: Ordered recommendations and prioritization summary.
+    priority_score is a heuristic ranking aid (0-100), not a probability,
+    factual confidence score, or verification result.
     """
-
     if not isinstance(report, dict):
         raise ValueError("report must be a dictionary.")
 
     recommendations = []
 
-    # --------------------------------------------------
-    # 1. Completeness-based priorities
-    # --------------------------------------------------
-
-    completeness = report.get("completeness_assessment")
-
-    if isinstance(completeness, dict):
-
-        dimensions = completeness.get("dimensions", {})
-
-        for dimension, details in dimensions.items():
-
-            if not isinstance(details, dict):
-                continue
-
-            status = details.get("status")
-
-            if status not in ("MISSING", "NEEDS_CLARIFICATION"):
-                continue
-
-            priority = DIMENSION_PRIORITY.get(
-                dimension,
-                "MEDIUM"
-            )
-
-            recommendation = DIMENSION_RECOMMENDATIONS.get(
-                dimension,
-                "Provide additional information about this achievement."
-            )
-
-            if status == "MISSING":
-                title = f"Provide missing information: {dimension}"
-                priority = "HIGH"
-            else:
-                title = f"Clarify achievement information: {dimension}"
-
-            _add_recommendation(
-                recommendations,
-                category="completeness",
-                priority=priority,
-                title=title,
-                description=recommendation,
-                source=f"completeness_assessment.{dimension}"
-            )
-
-    # --------------------------------------------------
-    # 2. Evidence-based priorities
-    # --------------------------------------------------
-
-    evidence = report.get("evidence_analysis")
-
-    if isinstance(evidence, dict):
-
-        claims = evidence.get("claim_assessments", [])
-
-        for claim in claims:
-
-            if not isinstance(claim, dict):
-                continue
-
-            status = claim.get("support_status")
-            category = claim.get("claim_category", "unknown")
-
-            if status == "Unsupported":
-
-                priority = "HIGH"
-                description = (
-                    "Provide more relevant supporting information for "
-                    "this claim. Do not treat the claim as verified."
-                )
-
-            elif status == "Weak Relevance":
-
-                priority = "MEDIUM"
-                description = (
-                    "Strengthen the connection between the supplied "
-                    "evidence and this claim."
-                )
-
-            elif status == "Potentially Relevant":
-
-                priority = "LOW"
-                description = (
-                    "Review whether the supplied evidence adequately "
-                    "supports this claim."
-                )
-
-            else:
-                continue
-
-            _add_recommendation(
-                recommendations,
-                category="evidence",
-                priority=priority,
-                title=f"Review evidence for {category} claim",
-                description=description,
-                source=f"evidence_analysis.{category}"
-            )
-
-    # --------------------------------------------------
-    # 3. Achievement quality priorities
-    # --------------------------------------------------
-
-    analytics = report.get("achievement_analytics")
-
-    if isinstance(analytics, dict):
-
-        improvement_areas = analytics.get(
-            "improvement_areas",
-            []
-        )
-
-        for dimension in improvement_areas:
-
-            if not isinstance(dimension, str):
-                continue
-
-            _add_recommendation(
-                recommendations,
-                category="quality",
-                priority="MEDIUM",
-                title=f"Improve achievement {dimension.replace('_', ' ')}",
-                description=(
-                    f"Strengthen the {dimension.replace('_', ' ')} "
-                    "of your achievement with clearer and more specific "
-                    "information."
-                ),
-                source=f"achievement_analytics.{dimension}"
-            )
-
-    # --------------------------------------------------
-    # 4. Sort recommendations
-    # --------------------------------------------------
-
-    recommendations.sort(
-        key=lambda item: PRIORITY_ORDER[item["priority"]]
-    )
-
-    # --------------------------------------------------
-    # 5. Generate summary
-    # --------------------------------------------------
-
-    priority_counts = {
-        "HIGH": 0,
-        "MEDIUM": 0,
-        "LOW": 0
+    # Higher weights reflect the practical importance of filling these
+    # information gaps; they are product heuristics, not learned weights.
+    dimension_weights = {
+        "personal_ownership": 1.00,
+        "technical_depth": 0.95,
+        "problem_clarity": 0.80,
+        "contribution_specificity": 0.95,
+        "scope": 0.80,
+        "impact": 1.00,
+        "evidence_completeness": 1.00
     }
 
+    # 1. Completeness-based priorities.
+    completeness = report.get("completeness_assessment")
+    if isinstance(completeness, dict):
+        dimensions = completeness.get("dimensions", {})
+        if isinstance(dimensions, dict):
+            for dimension, details in dimensions.items():
+                if not isinstance(details, dict):
+                    continue
+
+                status = details.get("status")
+                if status not in ("MISSING", "NEEDS_CLARIFICATION"):
+                    continue
+
+                weight = dimension_weights.get(dimension, 0.75)
+                base_score = 78 if status == "MISSING" else 58
+                score = base_score * weight
+                priority = (
+                    "HIGH" if status == "MISSING"
+                    else DIMENSION_PRIORITY.get(dimension, "MEDIUM")
+                )
+                recommendation = DIMENSION_RECOMMENDATIONS.get(
+                    dimension,
+                    "Provide additional information about this achievement."
+                )
+
+                if status == "MISSING":
+                    title = f"Provide missing information: {dimension}"
+                    reason = (
+                        f"The {dimension.replace('_', ' ')} dimension is "
+                        "marked missing, so completing it is a high-value "
+                        "next step."
+                    )
+                else:
+                    title = f"Clarify achievement information: {dimension}"
+                    reason = (
+                        f"The {dimension.replace('_', ' ')} dimension "
+                        "needs clarification before the achievement can "
+                        "be assessed more reliably."
+                    )
+
+                _add_recommendation(
+                    recommendations,
+                    category="completeness",
+                    priority=priority,
+                    title=title,
+                    description=recommendation,
+                    source=f"completeness_assessment.{dimension}",
+                    priority_score=score,
+                    priority_reason=reason
+                )
+
+    # 2. Evidence-based priorities retain the assessed claim and supplied
+    # evidence so users can see exactly what needs review.
+    evidence_analysis = report.get("evidence_analysis")
+    if isinstance(evidence_analysis, dict):
+        claims = evidence_analysis.get("claim_assessments", [])
+        if isinstance(claims, list):
+            for claim_result in claims:
+                if not isinstance(claim_result, dict):
+                    continue
+
+                status = claim_result.get("support_status")
+                category = claim_result.get("claim_category", "unknown")
+                claim_text = claim_result.get("claim")
+                evidence_text = claim_result.get("evidence")
+
+                if status == "Unsupported":
+                    score = 90
+                    description = (
+                        "The supplied evidence was assessed as unsupported "
+                        "for this claim. Review the claim, add genuinely "
+                        "relevant supporting information, or revise/remove "
+                        "the claim if it cannot be substantiated. This is "
+                        "not a finding that the claim is false."
+                    )
+                    reason = (
+                        "The current evidence analysis found no adequate "
+                        "supporting relationship for this claim."
+                    )
+                elif status == "Weak Relevance":
+                    score = 68
+                    description = (
+                        "The supplied evidence has a weak relationship to "
+                        "this claim. Explain how the evidence relates to "
+                        "the result, or provide a more directly relevant "
+                        "record."
+                    )
+                    reason = (
+                        "The evidence appears only weakly connected to "
+                        "the claim and needs human review."
+                    )
+                elif status == "Potentially Relevant":
+                    score = 38
+                    description = (
+                        "The evidence may be relevant, but its relationship "
+                        "to the claim should be reviewed by a person before "
+                        "the claim is relied upon."
+                    )
+                    reason = (
+                        "The evidence was classified as potentially "
+                        "relevant, which still requires human assessment."
+                    )
+                else:
+                    continue
+
+                _add_recommendation(
+                    recommendations,
+                    category="evidence",
+                    priority=(
+                        "HIGH" if status == "Unsupported"
+                        else "MEDIUM" if status == "Weak Relevance"
+                        else "LOW"
+                    ),
+                    title=f"Review evidence for {category} claim",
+                    description=description,
+                    source=f"evidence_analysis.{category}",
+                    priority_score=score,
+                    priority_reason=reason,
+                    claim=claim_text,
+                    evidence=evidence_text
+                )
+
+    # 3. Achievement-quality priorities.
+    analytics = report.get("achievement_analytics")
+    if isinstance(analytics, dict):
+        improvement_areas = analytics.get("improvement_areas", [])
+        if isinstance(improvement_areas, list):
+            for dimension in improvement_areas:
+                if not isinstance(dimension, str):
+                    continue
+
+                normalized = dimension.replace("_", " ")
+                score = 48 * dimension_weights.get(dimension, 0.75)
+                _add_recommendation(
+                    recommendations,
+                    category="quality",
+                    priority="MEDIUM",
+                    title=f"Improve achievement {normalized}",
+                    description=(
+                        f"Strengthen the {normalized} of your achievement "
+                        "with clearer, specific information that reflects "
+                        "what you actually did and can support."
+                    ),
+                    source=f"achievement_analytics.{dimension}",
+                    priority_score=score,
+                    priority_reason=(
+                        f"The analytics identified {normalized} as an "
+                        "improvement area."
+                    )
+                )
+
+    # Stable deterministic ordering: highest heuristic score first;
+    # original insertion order breaks ties.
+    recommendations.sort(
+        key=lambda item: -item["priority_score"]
+    )
+
+    priority_counts = {"HIGH": 0, "MEDIUM": 0, "LOW": 0}
     for recommendation in recommendations:
         priority_counts[recommendation["priority"]] += 1
 
@@ -257,7 +297,12 @@ def prioritize_achievement_improvements(report):
         overall_status = "MINOR_REVIEW_RECOMMENDED"
 
     return {
-        "prioritization_version": "1.0",
+        "prioritization_version": "1.1",
+        "scoring_note": (
+            "Priority scores are heuristic ranking aids from 0 to 100; "
+            "they are not probabilities, factual confidence scores, or "
+            "verification results."
+        ),
         "overall_status": overall_status,
         "total_recommendations": len(recommendations),
         "priority_summary": priority_counts,

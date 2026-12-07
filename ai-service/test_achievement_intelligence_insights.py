@@ -268,3 +268,26 @@ def test_marks_human_review_as_required():
 
     assert result["human_review_required"] is True
     assert result["independently_verified"] is False
+
+
+def test_insights_include_actionable_recommended_actions():
+    result = generate_achievement_intelligence_insights({
+        "scored_achievements": [{
+            "score": 30,
+            "dimensions": {"measurable_impact": 0}
+        }],
+        "evidence_analysis": {
+            "claim_assessments": [{
+                "support_status": "Unsupported"
+            }]
+        }
+    })
+
+    assert result["insights"]
+    assert all(
+        isinstance(item.get("recommended_action"), str)
+        and item["recommended_action"]
+        for item in result["insights"]
+    )
+    assert result["independently_verified"] is False
+    assert result["human_review_required"] is True

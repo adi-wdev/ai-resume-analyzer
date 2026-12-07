@@ -309,7 +309,44 @@ def generate_achievement_intelligence_insights(report):
                 })
 
     # --------------------------------------------------
-    # 6. Final summary
+    # 6. Actionable next steps
+
+    action_by_category = {
+        "overall_quality": (
+            "Review each achievement and strengthen its action, "
+            "specific contribution, and outcome without adding "
+            "unsupported details."
+        ),
+        "recurring_strength": (
+            "Preserve this strength across the resume and use concrete "
+            "examples to demonstrate it."
+        ),
+        "recurring_weakness": (
+            "Prioritize this dimension when revising the affected "
+            "achievement statements."
+        ),
+        "measurable_impact": (
+            "Add genuine measurements where available; if no metric "
+            "exists, describe the observable qualitative outcome."
+        ),
+        "completeness": (
+            "Collect the missing details from your own work records "
+            "and clarify them before rewriting the achievement."
+        ),
+        "evidence": (
+            "Review the exact claim against the supplied evidence and "
+            "revise or supplement it only with information you can support."
+        )
+    }
+
+    for insight in insights:
+        insight["recommended_action"] = action_by_category.get(
+            insight.get("category"),
+            "Review this pattern and decide whether the achievement "
+            "needs clarification or supporting information."
+        )
+
+    # 7. Final summary
     # --------------------------------------------------
 
     insight_counts = {
@@ -333,7 +370,7 @@ def generate_achievement_intelligence_insights(report):
             insight_counts[key] += 1
 
     return {
-        "insights_version": "1.0",
+        "insights_version": "1.1",
         "achievement_count": len(scored_achievements),
         "average_achievement_score": (
             round(sum(valid_scores) / len(valid_scores), 2)

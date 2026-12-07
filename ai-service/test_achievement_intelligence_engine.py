@@ -67,7 +67,7 @@ def test_engine_returns_consistent_report(mock_engine_dependencies):
     )
 
     assert result["engine"] == "Achievement Intelligence Engine"
-    assert result["engine_version"] == "1.3"
+    assert result["engine_version"] == "1.4"
     assert result["achievement_count"] == 1
     assert len(result["scored_achievements"]) == 1
     assert result["achievement_analytics"]["average_score"] == 80
