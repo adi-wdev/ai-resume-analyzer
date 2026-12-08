@@ -164,7 +164,7 @@ def test_engine_identity():
         "CareerIQ Unified Career Intelligence"
     )
 
-    assert engine.ENGINE_VERSION == "1.0"
+    assert engine.ENGINE_VERSION == "1.1"
 
 
 # ==================================================
@@ -340,6 +340,23 @@ def test_generates_unified_report(mock_engines):
     assert "skill_gap_analysis" in result
     assert "achievement_intelligence" in result
     assert "career_development_plan" in result
+    assert "career_explanations" in result
+    assert "unified_development_strategy" in result
+
+    assert "missing_skills" in result["career_explanations"]
+    assert "weak_evidence_skills" in result["career_explanations"]
+
+    assert "skill_development_actions" in (
+        result["unified_development_strategy"]
+    )
+
+    assert "learning_sequence" in (
+        result["unified_development_strategy"]
+    )
+
+    assert "recommended_actions" in (
+        result["unified_development_strategy"]
+    )
     assert "intelligence_summary" in result
     assert "trust_and_reliability" in result
 
@@ -438,6 +455,7 @@ def test_preserves_trust_disclosures(mock_engines):
         SAMPLE_RESUME,
         "Backend Developer",
     )
+
 
     trust = result["trust_and_reliability"]
 

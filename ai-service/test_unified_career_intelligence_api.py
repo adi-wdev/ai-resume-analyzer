@@ -14,7 +14,7 @@ def mock_unified_result():
 
     return {
         "engine": "CareerIQ Unified Career Intelligence",
-        "engine_version": "1.0",
+        "engine_version": "1.1",
 
         "candidate_overview": {
             "candidate_name": "Alex Candidate",
@@ -43,6 +43,20 @@ def mock_unified_result():
 
         "career_development_plan": {
             "total_skills_to_learn": 2
+        },
+
+        "career_explanations": {
+            "target_role": "Backend Developer",
+            "missing_skills": ["Docker"],
+            "weak_evidence_skills": ["SQL"],
+            "supported_skills": ["Java"]
+        },
+
+        "unified_development_strategy": {
+            "strategy_version": "1.0",
+            "skill_development_actions": [],
+            "learning_sequence": [],
+            "recommended_actions": []
         },
 
         "intelligence_summary": {
@@ -91,9 +105,21 @@ def test_unified_career_intelligence_api_success(monkeypatch):
         "CareerIQ Unified Career Intelligence"
     )
 
-    assert result["engine_version"] == "1.0"
+    assert result["engine_version"] == "1.1"
 
     assert result["career_readiness"]["readiness_score"] == 67.71
+
+    assert "career_explanations" in result
+
+    assert result["career_explanations"]["missing_skills"] == [
+        "Docker"
+    ]
+
+    assert "unified_development_strategy" in result
+
+    assert "skill_development_actions" in (
+        result["unified_development_strategy"]
+    )
 
     assert result["trust_and_reliability"]["human_review_required"] is True
 
