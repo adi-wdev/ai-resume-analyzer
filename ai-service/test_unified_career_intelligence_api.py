@@ -282,3 +282,199 @@ def test_api_handles_invalid_target_role(monkeypatch):
     assert response.json()["detail"] == (
         "Unsupported target role."
     )
+
+def test_api_rejects_whitespace_only_resume():
+
+    response = client.post(
+        "/unified-career-intelligence",
+        json={
+            "resume_text": "   \n   ",
+            "target_role": "Backend Developer"
+        }
+    )
+
+    assert response.status_code == 422
+
+
+def test_api_rejects_whitespace_only_target_role():
+
+    response = client.post(
+        "/unified-career-intelligence",
+        json={
+            "resume_text": "Java developer",
+            "target_role": "   "
+        }
+    )
+
+    assert response.status_code == 422
+
+
+def test_api_trims_resume_and_target_role(monkeypatch):
+
+    captured = {}
+
+    def mock_engine(**kwargs):
+        captured.update(kwargs)
+        return mock_unified_result()
+
+    monkeypatch.setattr(
+        main,
+        "generate_unified_career_intelligence",
+        mock_engine
+    )
+
+    response = client.post(
+        "/unified-career-intelligence",
+        json={
+            "resume_text": "  Java developer  ",
+            "target_role": "  Backend Developer  "
+        }
+    )
+
+    assert response.status_code == 200
+    assert captured["resume_text"] == "Java developer"
+    assert captured["target_role"] == "Backend Developer"
+
+def test_api_rejects_whitespace_only_candidate_name():
+
+    response = client.post(
+        "/unified-career-intelligence",
+        json={
+            "resume_text": "Java developer",
+            "target_role": "Backend Developer",
+            "candidate_name": "   "
+        }
+    )
+
+    assert response.status_code == 422
+
+
+def test_api_rejects_whitespace_only_achievement():
+
+    response = client.post(
+        "/unified-career-intelligence",
+        json={
+            "resume_text": "Java developer",
+            "target_role": "Backend Developer",
+            "achievements": [
+                "Improved API performance",
+                "   "
+            ]
+        }
+    )
+
+    assert response.status_code == 422
+
+
+def test_api_trims_optional_fields(monkeypatch):
+
+    captured = {}
+
+    def mock_engine(**kwargs):
+        captured.update(kwargs)
+        return mock_unified_result()
+
+    monkeypatch.setattr(
+        main,
+        "generate_unified_career_intelligence",
+        mock_engine
+    )
+
+    response = client.post(
+        "/unified-career-intelligence",
+        json={
+            "resume_text": "Java developer",
+            "target_role": "Backend Developer",
+            "candidate_name": "  Alex  ",
+            "achievements": [
+                "  Improved API performance  "
+            ]
+        }
+    )
+
+    assert response.status_code == 200
+    assert captured["candidate_name"] == "Alex"
+    assert captured["achievements"] == [
+        "Improved API performance"
+    ]
+
+def test_api_rejects_unknown_request_fields():
+
+    response = client.post(
+        "/unified-career-intelligence",
+        json={
+            "resume_text": "Java developer",
+            "target_role": "Backend Developer",
+            "targetrole": "AI Engineer"
+        }
+    )
+
+    assert response.status_code == 422
+
+def test_api_response_matches_response_contract(monkeypatch):
+
+    monkeypatch.setattr(
+        main,
+        "generate_unified_career_intelligence",
+        lambda **kwargs: mock_unified_result()
+    )
+
+    response = client.post(
+        "/unified-career-intelligence",
+        json={
+            "resume_text": "Java developer",
+            "target_role": "Backend Developer"
+        }
+    )
+
+    assert response.status_code == 200
+
+    body = response.json()
+
+    assert set(body.keys()) == {"message", "result"}
+
+    assert isinstance(body["message"], str)
+    assert isinstance(body["result"], dict)
+
+    expected_sections = {
+        "engine",
+        "engine_version",
+        "candidate_overview",
+        "candidate_intelligence",
+        "career_readiness",
+        "skill_gap_analysis",
+        "achievement_intelligence",
+        "career_development_plan",
+        "career_explanations",
+        "unified_development_strategy",
+        "intelligence_summary",
+        "trust_and_reliability"
+    }
+
+    assert expected_sections.issubset(body["result"].keys())
+
+def test_api_handles_unexpected_engine_exception(monkeypatch):
+
+    def mock_engine(**kwargs):
+        raise RuntimeError("Unexpected internal failure")
+
+    monkeypatch.setattr(
+        main,
+        "generate_unified_career_intelligence",
+        mock_engine
+    )
+
+    error_client = TestClient(
+        main.app,
+        raise_server_exceptions=False
+    )
+
+    response = error_client.post(
+        "/unified-career-intelligence",
+        json={
+            "resume_text": "Java developer",
+            "target_role": "Backend Developer"
+        }
+    )
+
+    assert response.status_code == 500

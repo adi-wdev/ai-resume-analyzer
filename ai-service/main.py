@@ -1,6 +1,6 @@
-
+import logging
 from fastapi import FastAPI, UploadFile, File, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, ConfigDict
 
 from skill_extractor import extract_skills, categorize_skills
 from job_matcher import calculate_match
@@ -33,6 +33,7 @@ from achievement_progress_repository import (
 )
 
 from achievement_progress_tracker import track_achievement_progress
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="AI Resume Analyzer",
@@ -41,13 +42,18 @@ app = FastAPI(
 )
 
 
-# Request Model
+# ==========================================
+# REQUEST MODELS
+# ==========================================
+
 class ResumeAnalysisRequest(BaseModel):
     resume_text: str = Field(min_length=1)
     job_description: str = Field(min_length=1)
 
+
 class ResumeEvidenceRequest(BaseModel):
     resume_text: str = Field(min_length=1)
+
 
 class JobDescription(BaseModel):
     job_title: str = Field(min_length=1)
@@ -58,28 +64,35 @@ class MultipleJobComparisonRequest(BaseModel):
     resume_text: str = Field(min_length=1)
     jobs: list[JobDescription] = Field(min_length=1)
 
+
 class LearningRoadmapRequest(BaseModel):
     missing_skills: list[str]
     candidate_skills: list[str] = Field(default_factory=list)
+
 
 class ResumeImprovementRequest(BaseModel):
     resume_text: str = Field(min_length=1)
     job_description: str = Field(min_length=1)
 
+
 class ATSCheckRequest(BaseModel):
     resume_text: str = Field(min_length=1)
+
 
 class CareerSkillGapRequest(BaseModel):
     resume_text: str = Field(min_length=1)
     target_role: str = Field(min_length=1)
 
+
 class CareerReadinessRequest(BaseModel):
     resume_text: str = Field(min_length=1)
     target_role: str = Field(min_length=1)
 
+
 class AchievementWorkflowRequest(BaseModel):
     original_statement: str = Field(min_length=1)
     candidate_answers: dict[str, str] = Field(default_factory=dict)
+
 
 class AchievementIntelligenceRequest(BaseModel):
     achievements: list[str] = Field(default_factory=list)
@@ -88,6 +101,7 @@ class AchievementIntelligenceRequest(BaseModel):
     progress_snapshots: list[dict] | None = None
     candidate_id: int | None = Field(default=None, gt=0)
 
+
 class AchievementSessionRequest(BaseModel):
     original_statement: str = Field(min_length=1)
 
@@ -95,21 +109,94 @@ class AchievementSessionRequest(BaseModel):
 class AchievementSessionUpdateRequest(BaseModel):
     candidate_answers: dict[str, str] = Field(default_factory=dict)
 
-class ResumeEvidenceRequest(BaseModel):
-    resume_text: str = Field(min_length=1)
 
 class CandidateIntelligenceRequest(BaseModel):
     resume_text: str = Field(min_length=1)
     candidate_name: str | None = None
     target_roles: list[str] = Field(default_factory=list)
 
+
+# ==========================================
+# UNIFIED CAREER INTELLIGENCE MODELS
+# ==========================================
+
 class UnifiedCareerIntelligenceRequest(BaseModel):
+
+    model_config = ConfigDict(extra="forbid")
+
     resume_text: str = Field(min_length=1)
     target_role: str = Field(min_length=1)
     candidate_name: str | None = None
     achievements: list[str] | None = None
     candidate_facts: dict | None = None
 
+    @field_validator("resume_text", "target_role")
+    @classmethod
+    def validate_non_empty_text(cls, value: str) -> str:
+
+        cleaned_value = value.strip()
+
+        if not cleaned_value:
+            raise ValueError(
+                "Field cannot contain only whitespace."
+            )
+
+        return cleaned_value
+
+    @field_validator("candidate_name")
+    @classmethod
+    def validate_candidate_name(
+        cls,
+        value: str | None
+    ) -> str | None:
+
+        if value is None:
+            return None
+
+        cleaned_value = value.strip()
+
+        if not cleaned_value:
+            raise ValueError(
+                "Candidate name cannot contain only whitespace."
+            )
+
+        return cleaned_value
+
+    @field_validator("achievements")
+    @classmethod
+    def validate_achievements(
+        cls,
+        value: list[str] | None
+    ) -> list[str] | None:
+
+        if value is None:
+            return None
+
+        cleaned_achievements = []
+
+        for achievement in value:
+
+            cleaned = achievement.strip()
+
+            if not cleaned:
+                raise ValueError(
+                    "Achievements cannot contain empty "
+                    "or whitespace-only entries."
+                )
+
+            cleaned_achievements.append(cleaned)
+
+        return cleaned_achievements
+
+
+class UnifiedCareerIntelligenceResponse(BaseModel):
+    message: str
+    result: dict
+
+
+# ==========================================
+# HOME
+# ==========================================
 
 @app.get("/")
 def home():
@@ -119,10 +206,13 @@ def home():
     }
 
 
+# ==========================================
+# RESUME UPLOAD
+# ==========================================
+
 @app.post("/upload-resume")
 async def upload_resume(file: UploadFile = File(...)):
 
-    # Assignment 1: Validate file extension
     if not file.filename.lower().endswith(".pdf"):
         raise HTTPException(
             status_code=400,
@@ -131,7 +221,6 @@ async def upload_resume(file: UploadFile = File(...)):
 
     pdf_bytes = await file.read()
 
-    # Assignment 3: Validate file size
     if len(pdf_bytes) > 5 * 1024 * 1024:
         raise HTTPException(
             status_code=400,
@@ -139,12 +228,11 @@ async def upload_resume(file: UploadFile = File(...)):
         )
 
     try:
-        # Extract text from PDF
+
         result = extract_text_from_pdf(pdf_bytes)
 
         extracted_text = result["extracted_text"]
 
-        # Assignment 4: Extract skills automatically
         extracted_skills = extract_skills(extracted_text)
 
         return {
@@ -158,6 +246,7 @@ async def upload_resume(file: UploadFile = File(...)):
         }
 
     except ValueError as error:
+
         raise HTTPException(
             status_code=400,
             detail=str(error)
@@ -167,6 +256,10 @@ async def upload_resume(file: UploadFile = File(...)):
         await file.close()
 
 
+# ==========================================
+# HEALTH
+# ==========================================
+
 @app.get("/health")
 def health_check():
     return {
@@ -174,6 +267,10 @@ def health_check():
         "service": "AI Resume Analyzer"
     }
 
+
+# ==========================================
+# RESUME ANALYSIS
+# ==========================================
 
 @app.post("/analyze")
 def analyze_resume(request: ResumeAnalysisRequest):
@@ -206,6 +303,7 @@ def extract_resume_skills(request: ResumeEvidenceRequest):
         "skill_categories": categorize_skills(skills)
     }
 
+
 @app.post("/extract-evidence")
 def extract_evidence(request: ResumeEvidenceRequest):
 
@@ -216,6 +314,11 @@ def extract_evidence(request: ResumeEvidenceRequest):
         "evidence": evidence,
         "total_skills": len(evidence)
     }
+
+
+# ==========================================
+# JOB MATCHING
+# ==========================================
 
 @app.post("/analyze-match")
 def analyze_match(request: ResumeAnalysisRequest):
@@ -230,6 +333,7 @@ def analyze_match(request: ResumeAnalysisRequest):
         "analysis": result
     }
 
+
 @app.post("/hybrid-match")
 def hybrid_match(request: ResumeAnalysisRequest):
 
@@ -243,6 +347,7 @@ def hybrid_match(request: ResumeAnalysisRequest):
         "analysis": result
     }
 
+
 @app.post("/text-similarity")
 def text_similarity(request: ResumeAnalysisRequest):
 
@@ -255,6 +360,7 @@ def text_similarity(request: ResumeAnalysisRequest):
         "message": "Text similarity calculated successfully",
         "analysis": result
     }
+
 
 @app.post("/compare-jobs")
 def compare_jobs(request: MultipleJobComparisonRequest):
@@ -274,6 +380,11 @@ def compare_jobs(request: MultipleJobComparisonRequest):
         "analysis": result
     }
 
+
+# ==========================================
+# LEARNING ROADMAP
+# ==========================================
+
 @app.post("/learning-roadmap")
 def learning_roadmap(request: LearningRoadmapRequest):
 
@@ -286,6 +397,11 @@ def learning_roadmap(request: LearningRoadmapRequest):
         "message": "Learning roadmap generated successfully",
         "analysis": result
     }
+
+
+# ==========================================
+# RESUME IMPROVEMENT
+# ==========================================
 
 @app.post("/improve-resume")
 def improve_resume(request: ResumeImprovementRequest):
@@ -300,6 +416,11 @@ def improve_resume(request: ResumeImprovementRequest):
         "analysis": result
     }
 
+
+# ==========================================
+# ATS
+# ==========================================
+
 @app.post("/check-ats")
 def check_ats(request: ATSCheckRequest):
 
@@ -313,10 +434,15 @@ def check_ats(request: ATSCheckRequest):
     }
 
 
+# ==========================================
+# CANDIDATE PROFILE
+# ==========================================
+
 @app.post("/candidate-profile")
 def create_candidate_profile(request: ResumeEvidenceRequest):
 
     try:
+
         profile = generate_candidate_profile(
             request.resume_text
         )
@@ -327,10 +453,16 @@ def create_candidate_profile(request: ResumeEvidenceRequest):
         }
 
     except ValueError as error:
+
         raise HTTPException(
             status_code=400,
             detail=str(error)
         )
+
+
+# ==========================================
+# CANDIDATE INTELLIGENCE
+# ==========================================
 
 @app.post("/candidate-intelligence")
 def create_candidate_intelligence(
@@ -338,14 +470,13 @@ def create_candidate_intelligence(
 ):
 
     try:
-        # Step 1: Build structured candidate profile
+
         profile = build_candidate_profile(
             resume_text=request.resume_text,
             candidate_name=request.candidate_name,
             target_roles=request.target_roles
         )
 
-        # Step 2: Generate evidence-aware intelligence
         intelligence = generate_candidate_intelligence(profile)
 
         return {
@@ -355,29 +486,51 @@ def create_candidate_intelligence(
         }
 
     except ValueError as error:
+
         raise HTTPException(
             status_code=400,
             detail=str(error)
         )
 
+
+# ==========================================
+# CAREER READINESS
+# ==========================================
+
 @app.post("/career-readiness")
 def career_readiness(request: CareerReadinessRequest):
     """Generate an explainable, target-role readiness assessment."""
+
     try:
+
         profile = generate_candidate_profile(request.resume_text)
-        result = assess_career_readiness(profile, request.target_role)
+
+        result = assess_career_readiness(
+            profile,
+            request.target_role
+        )
+
         return {
             "message": "Career readiness assessment completed successfully",
             "result": result
         }
+
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error))
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
 
 # ==========================================
-# Unified Career Intelligence API
+# UNIFIED CAREER INTELLIGENCE API
 # ==========================================
 
-@app.post("/unified-career-intelligence")
+@app.post(
+    "/unified-career-intelligence",
+    response_model=UnifiedCareerIntelligenceResponse
+)
 def unified_career_intelligence(
     request: UnifiedCareerIntelligenceRequest
 ):
@@ -386,6 +539,7 @@ def unified_career_intelligence(
     """
 
     try:
+
         result = generate_unified_career_intelligence(
             resume_text=request.resume_text,
             target_role=request.target_role,
@@ -400,15 +554,36 @@ def unified_career_intelligence(
         }
 
     except ValueError as error:
+
         raise HTTPException(
             status_code=400,
             detail=str(error)
         )
 
+    except Exception as error:
+
+        logger.exception(
+            "Unexpected error while generating unified career intelligence report"
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail=(
+                "An unexpected error occurred while generating "
+                "the career intelligence report."
+            )
+        ) from error
+
+
+# ==========================================
+# CAREER SKILL GAPS
+# ==========================================
+
 @app.post("/career-skill-gaps")
 def career_skill_gaps(request: CareerSkillGapRequest):
 
     try:
+
         profile = generate_candidate_profile(
             request.resume_text
         )
@@ -424,15 +599,22 @@ def career_skill_gaps(request: CareerSkillGapRequest):
         }
 
     except ValueError as error:
+
         raise HTTPException(
             status_code=400,
             detail=str(error)
         )
 
+
+# ==========================================
+# ACHIEVEMENT IMPROVEMENT
+# ==========================================
+
 @app.post("/improve-achievement")
 def improve_achievement(request: AchievementWorkflowRequest):
 
     try:
+
         result = run_achievement_improvement_workflow(
             request.original_statement,
             request.candidate_answers
@@ -444,16 +626,22 @@ def improve_achievement(request: AchievementWorkflowRequest):
         }
 
     except ValueError as error:
+
         raise HTTPException(
             status_code=400,
             detail=str(error)
         )
 
+
+# ==========================================
+# ACHIEVEMENT INTELLIGENCE
+# ==========================================
+
 @app.post("/achievement-intelligence")
 def achievement_intelligence(request: AchievementIntelligenceRequest):
 
     try:
-        # Run the existing achievement intelligence engine.
+
         result = run_achievement_intelligence(
             achievements=request.achievements,
             resume_text=request.resume_text,
@@ -465,14 +653,12 @@ def achievement_intelligence(request: AchievementIntelligenceRequest):
             )
         )
 
-        # Automatic historical tracking for registered candidates.
         if request.candidate_id is not None:
 
             analytics = result.get("achievement_analytics") or {}
 
             average_score = analytics.get("average_score")
 
-            # Save only assessments with a valid average score.
             if average_score is not None:
 
                 dimension_analysis = analytics.get(
@@ -497,7 +683,6 @@ def achievement_intelligence(request: AchievementIntelligenceRequest):
                     engine_version=result.get("engine_version", "unknown")
                 )
 
-            # Retrieve all historical snapshots.
             historical_snapshots = get_candidate_progress_snapshots(
                 request.candidate_id
             )
@@ -510,7 +695,6 @@ def achievement_intelligence(request: AchievementIntelligenceRequest):
                 for snapshot in historical_snapshots
             ]
 
-            # Calculate progress using the existing tracker.
             result["achievement_progress"] = (
                 track_achievement_progress(progress_data)
                 if progress_data
@@ -523,12 +707,15 @@ def achievement_intelligence(request: AchievementIntelligenceRequest):
         }
 
     except ValueError as error:
+
         raise HTTPException(
             status_code=400,
             detail=str(error)
         )
+
+
 # ==========================================
-# Achievement Session APIs
+# ACHIEVEMENT SESSION APIs
 # ==========================================
 
 @app.post("/achievement-sessions")
@@ -537,6 +724,7 @@ def create_achievement_session_api(
 ):
 
     try:
+
         session = start_achievement_session(
             request.original_statement
         )
@@ -546,10 +734,11 @@ def create_achievement_session_api(
             "session": session
         }
 
-    except ValueError as e:
+    except ValueError as error:
+
         raise HTTPException(
             status_code=400,
-            detail=str(e)
+            detail=str(error)
         )
 
 
@@ -560,6 +749,7 @@ def update_achievement_session_api(
 ):
 
     try:
+
         session = continue_achievement_session(
             session_id,
             request.candidate_answers
@@ -576,10 +766,11 @@ def update_achievement_session_api(
             "session": session
         }
 
-    except ValueError as e:
+    except ValueError as error:
+
         raise HTTPException(
             status_code=400,
-            detail=str(e)
+            detail=str(error)
         )
 
 
@@ -587,6 +778,7 @@ def update_achievement_session_api(
 def get_achievement_session_api(session_id: str):
 
     try:
+
         session = retrieve_achievement_session(session_id)
 
         if session is None:
@@ -600,11 +792,17 @@ def get_achievement_session_api(session_id: str):
             "session": session
         }
 
-    except ValueError as e:
+    except ValueError as error:
+
         raise HTTPException(
             status_code=400,
-            detail=str(e)
+            detail=str(error)
         )
+
+
+# ==========================================
+# ABOUT
+# ==========================================
 
 @app.get("/about")
 def about():
@@ -614,6 +812,3 @@ def about():
         "technology": "Python and FastAPI",
         "version": "1.0"
     }
-
-
-
