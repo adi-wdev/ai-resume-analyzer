@@ -1,5 +1,6 @@
 import logging
 from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator, ConfigDict
 
 from skill_extractor import extract_skills, categorize_skills
@@ -41,6 +42,20 @@ app = FastAPI(
     version="1.0.0"
 )
 
+# ==========================================
+# CORS CONFIGURATION
+# ==========================================
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5500",
+        "http://127.0.0.1:5500"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"]
+)
 
 # ==========================================
 # REQUEST MODELS

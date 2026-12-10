@@ -1,76 +1,531 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Resume Analyzer</title>
-    <link rel="stylesheet" href="style.css">
 
+    <meta
+            name="description"
+            content="CareerIQ is an AI-powered career intelligence platform that helps you understand your skills, career readiness and professional growth."
+    >
+
+    <title>CareerIQ | AI Career Intelligence Platform</title>
+
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-<header>
-    <h2>ResumeAI</h2>
-    <nav>
-        <a href="#features">Features</a>
-        <a href="#analyze">Analyze Resume</a>
-        <a href="#about">About</a>
-    </nav>
+
+<!-- NAVIGATION -->
+
+<header class="navbar">
+
+    <div class="nav-container">
+
+        <a href="#" class="logo">
+            Career<span>IQ</span>
+            <span class="logo-dot"></span>
+        </a>
+
+        <nav class="nav-links">
+
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#analyze">Analyze Resume</a>
+
+        </nav>
+
+        <a href="#analyze" class="nav-button">
+            Get Started
+            <span>→</span>
+        </a>
+
+    </div>
+
 </header>
+
+
 <main>
-    <section Class="hero">
-        <h1>Make your Resume Job-Ready</h1>
+
+    <!-- HERO SECTION -->
+
+    <section class="hero">
+
+        <div class="hero-container">
+
+            <div class="hero-content">
+
+                <div class="eyebrow">
+                    <span class="status-dot"></span>
+                    AI-POWERED CAREER INTELLIGENCE
+                </div>
+
+                <h1>
+                    Your career deserves
+                    <span>more than a resume.</span>
+                </h1>
+
+                <p class="hero-description">
+
+                    Understand your professional strengths,
+                    discover skill gaps and build a smarter
+                    path towards your dream career.
+
+                </p>
+
+                <div class="hero-actions">
+
+                    <a href="#analyze" class="primary-button">
+                        Explore Your Career
+                        <span>→</span>
+                    </a>
+
+                    <a href="#features" class="secondary-button">
+                        Discover Features
+                    </a>
+
+                </div>
+
+                <div class="hero-note">
+
+                    <span>✦</span>
+                    Turn your experience into career intelligence.
+
+                </div>
+
+            </div>
+
+
+            <!-- HERO PREVIEW CARD -->
+
+            <div class="hero-visual">
+
+                <div class="preview-card">
+
+                    <div class="preview-header">
+
+                        <div>
+                            <span class="preview-label">
+                                CAREER OVERVIEW
+                            </span>
+
+                            <h3>Career Intelligence</h3>
+                        </div>
+
+                        <span class="preview-icon">✦</span>
+
+                    </div>
+
+
+                    <div class="readiness-card">
+
+                        <div class="readiness-info">
+
+                            <div>
+                                <span class="small-label">
+                                    CAREER READINESS
+                                </span>
+
+                                <h2>Promising</h2>
+                            </div>
+
+                            <div class="readiness-score">
+                                78<span>/100</span>
+                            </div>
+
+                        </div>
+
+                        <div class="progress-track">
+                            <div class="progress-fill"></div>
+                        </div>
+
+                        <p>
+                            Example preview — your actual score
+                            will be generated from your resume.
+                        </p>
+
+                    </div>
+
+
+                    <div class="preview-stats">
+
+                        <div class="stat-card">
+                            <span class="stat-icon purple">✧</span>
+                            <h3>Skills</h3>
+                            <p>Skill Intelligence</p>
+                        </div>
+
+                        <div class="stat-card">
+                            <span class="stat-icon blue">↗</span>
+                            <h3>Growth</h3>
+                            <p>Development Strategy</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="preview-footer">
+                        <span class="footer-dot"></span>
+                        AI-driven career insights
+                    </div>
+
+                </div>
+
+                <div class="floating-tag">
+                    ✦ Built around your potential
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FEATURES SECTION -->
+
+    <section class="features section-padding" id="features">
+
+        <div class="section-heading">
+
+            <span class="section-label">
+                WHAT CAREERIQ OFFERS
+            </span>
+
+            <h2>
+                Intelligence for every
+                <span>stage of your career.</span>
+            </h2>
+
+            <p>
+                Go beyond traditional resume analysis.
+                Understand where you stand and what to do next.
+            </p>
+
+        </div>
+
+
+        <div class="feature-grid">
+
+            <article class="feature-card">
+
+                <div class="feature-icon purple-bg">◈</div>
+
+                <h3>Career Readiness</h3>
+
+                <p>
+                    Understand how well your current skills
+                    and experience align with your target role.
+                </p>
+
+                <span class="feature-number">01</span>
+
+            </article>
+
+
+            <article class="feature-card">
+
+                <div class="feature-icon blue-bg">⌘</div>
+
+                <h3>Skill Gap Intelligence</h3>
+
+                <p>
+                    Identify missing skills, weak evidence
+                    and the competencies you should strengthen.
+                </p>
+
+                <span class="feature-number">02</span>
+
+            </article>
+
+
+            <article class="feature-card">
+
+                <div class="feature-icon green-bg">↗</div>
+
+                <h3>Achievement Intelligence</h3>
+
+                <p>
+                    Evaluate your achievements and discover
+                    how to communicate your impact more effectively.
+                </p>
+
+                <span class="feature-number">03</span>
+
+            </article>
+
+
+            <article class="feature-card">
+
+                <div class="feature-icon orange-bg">✧</div>
+
+                <h3>Career Development Strategy</h3>
+
+                <p>
+                    Get structured recommendations,
+                    learning priorities and actionable next steps.
+                </p>
+
+                <span class="feature-number">04</span>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- HOW IT WORKS -->
+
+    <section class="workflow section-padding" id="how-it-works">
+
+        <div class="section-heading">
+
+            <span class="section-label">
+                SIMPLE PROCESS
+            </span>
+
+            <h2>
+                From resume to
+                <span>career clarity.</span>
+            </h2>
+
+            <p>
+                Three simple steps to understand your
+                professional potential.
+            </p>
+
+        </div>
+
+
+        <div class="workflow-grid">
+
+            <div class="workflow-step">
+
+                <span class="step-number">01</span>
+
+                <h3>Upload Your Resume</h3>
+
+                <p>
+                    Share your existing resume in PDF format
+                    so CareerIQ can understand your experience.
+                </p>
+
+            </div>
+
+
+            <div class="workflow-step">
+
+                <span class="step-number">02</span>
+
+                <h3>Choose Your Target Role</h3>
+
+                <p>
+                    Tell CareerIQ which professional role
+                    you want to pursue.
+                </p>
+
+            </div>
+
+
+            <div class="workflow-step">
+
+                <span class="step-number">03</span>
+
+                <h3>Discover Your Potential</h3>
+
+                <p>
+                    Receive an intelligent report covering
+                    readiness, skills, achievements and growth.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- RESUME ANALYSIS SECTION -->
+
+    <section class="analyze-section section-padding" id="analyze">
+
+        <div class="analyze-container">
+
+            <div class="analyze-heading">
+
+                <span class="section-label">
+                    START YOUR JOURNEY
+                </span>
+
+                <h2>
+                    Discover your
+                    <span>career potential.</span>
+                </h2>
+
+                <p>
+                    Upload your resume and select your target role
+                    to generate your CareerIQ intelligence report.
+                </p>
+
+            </div>
+
+
+            <div class="upload-card">
+
+                <form id="career-form">
+
+                    <div class="form-group">
+
+                        <label for="candidate-name">
+                            Your Name
+                            <span class="optional-label">Optional</span>
+                        </label>
+
+                        <input
+                                type="text"
+                                id="candidate-name"
+                                placeholder="Enter your name"
+                                maxlength="100"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="target-role">
+                            Target Career Role
+                        </label>
+
+                        <select id="target-role" required>
+
+                            <option value="" disabled selected>
+                                Select the career role you want to pursue
+                            </option>
+
+                            <option value="Backend Developer">
+                                Backend Developer
+                            </option>
+
+                            <option value="Frontend Developer">
+                                Frontend Developer
+                            </option>
+
+                            <option value="Full Stack Developer">
+                                Full Stack Developer
+                            </option>
+
+                            <option value="Data Analyst">
+                                Data Analyst
+                            </option>
+
+                            <option value="Machine Learning Engineer">
+                                Machine Learning Engineer
+                            </option>
+
+                            <option value="Cloud and DevOps Engineer">
+                                Cloud and DevOps Engineer
+                            </option>
+
+                        </select>
+
+                        <p id="role-description" class="role-description">
+                            Select a role to see what it involves.
+                        </p>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="resume">
+                            Upload Your Resume
+                        </label>
+
+                        <label for="resume" class="upload-area">
+
+                            <span class="upload-icon">↑</span>
+
+                            <strong>
+                                Click to upload your resume
+                            </strong>
+
+                            <span>
+                                PDF format · Maximum size 5 MB
+                            </span>
+
+                            <input
+                                    type="file"
+                                    id="resume"
+                                    accept=".pdf,application/pdf"
+                                    required
+                            >
+
+                        </label>
+
+                        <p id="file-name" class="file-name">
+                            No file selected
+                        </p>
+
+                    </div>
+
+
+                    <button type="submit" class="analyze-button">
+
+                        Generate Career Intelligence
+
+                        <span>→</span>
+
+                    </button>
+
+                    <p class="form-disclaimer">
+                        Your analysis will be generated using
+                        CareerIQ's AI intelligence engines.
+                    </p>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+</main>
+
+<!-- Career Intelligence Results -->
+<section id="career-results" class="career-results hidden">
+</section>
+
+<!-- FOOTER -->
+
+<footer class="footer" id="about">
+
+    <div class="footer-container">
+
+        <a href="#" class="logo footer-logo">
+            Career<span>IQ</span>
+            <span class="logo-dot"></span>
+        </a>
 
         <p>
-            Analyze your resume using AI.
-            Discover skill gaps and improve your chances of matching your dream job.
+            Turning professional experience into
+            intelligent career decisions.
         </p>
-        <a href="#analyze" class="btn">
-            Analyze My Resume
-        </a>
-    </section>
 
-    <section id="features" class="features">
-        <h2>What We offer</h2>
-        <div class="feature-container">
-            <div class="feature">
-                <h3>Resume Analysis</h3>
-                <p>Extract important information from your resume.</p>
-            </div>
+        <span class="copyright">
+            © 2026 CareerIQ. AI Career Intelligence Platform.
+        </span>
 
-            <div class="feature">
-                <h3>Job Matching</h3>
-                <p>Compare your skills with job requirements.</p>
-            </div>
+    </div>
 
-            <div class="feature">
-                <h3>Skill Gap Analysis</h3>
-                <p>Identify the skills you need to improve.</p>
-            </div>
-        </div>
-    </section>
-
-    <section id="analyze" class="analyze">
-        <h2>Analyze Your Resume</h2>
-        <label for="resume">Upload your resume (PDF):</label>
-
-        <input
-            type="file"
-            id="resume"
-            accept=".pdf"
-        >
-
-        <label for="job">Paste Job Description:</label>
-
-        <textarea id="job" placeholder="Paste the job description here..."></textarea>
-
-        <button type="button">
-            Analyze Resume
-        </button>
-    </section>
-</main>
-<footer id="about">
-    <p>ResumeAI | Built as a learning project</p>
 </footer>
+
+<script src="script.js"></script>
+
 </body>
+
 </html>
